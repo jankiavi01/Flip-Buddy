@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coding with Janki</title>
+<meta name="claude:search" content="Coding with Janki — a Matrix/hacker-themed delivery tracking terminal for Flipkart hub staff. Black background, green monospace terminal UI, digital-rain canvas animation, and a glitch decode intro revealing the name JANKI. Employees enter the last 4 digits of a tracking ID to see shipment status; an admin panel (PIN protected) manages the full employee/shipment list with add, search, and CSV import/export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000; --green:#00ff66; --green-dim:#0a2a14; --card:rgba(2,16,8,.9);
+  --border:rgba(0,255,102,.28); --text:#c9ffd9; --muted:#5f9e78; --warn:#ffcc00; --danger:#ff5050;
+  color-scheme: dark;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Share Tech Mono',monospace;background:var(--bg);color:var(--text);height:100%;overflow-x:hidden}
+#matrixCanvas{position:fixed;inset:0;z-index:0;background:#000}
+#scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.5;background:repeating-linear-gradient(180deg,rgba(0,255,102,.035) 0px,rgba(0,255,102,.035) 1px,transparent 2px,transparent 4px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:9;background:#000}
+
+/* ---------- Splash ---------- */
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s ease}
+#splash.hidden{opacity:0;pointer-events:none}
+.glitch-name{font-size:clamp(40px,14vw,88px);letter-spacing:6px;color:var(--green);text-shadow:0 0 10px rgba(0,255,102,.9),0 0 30px rgba(0,255,102,.5)}
+.boot-line{color:var(--muted);font-size:14px;letter-spacing:1px}
+.boot-line::after{content:"";display:inline-block;width:8px;height:14px;background:var(--green);margin-left:4px;animation:blink 1s step-end infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- App shell ---------- */
+#app{position:relative;z-index:1;display:none;min-height:100%;padding:18px 16px 60px}
+#app.show{display:block;animation:appIn .5s ease}
+@keyframes appIn{from{opacity:0}to{opacity:1}}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-weight:700;letter-spacing:.5px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;margin-bottom:18px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.brand{font-size:19px;color:var(--muted)}
+.brand .wave span{display:inline-block;color:var(--green);text-shadow:0 0 8px rgba(0,255,102,.6);animation:flicker 2.6s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1;text-shadow:0 0 8px rgba(0,255,102,.6)}45%{opacity:.75;text-shadow:0 0 2px rgba(0,255,102,.3)}50%{opacity:1;text-shadow:0 0 18px rgba(0,255,102,1)}}
+
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5px;margin-bottom:18px}
+.tabs button{flex:1;padding:10px;border:none;border-radius:6px;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;cursor:pointer;transition:.3s}
+.tabs button.active{background:var(--green);color:#000;box-shadow:0 0 16px rgba(0,255,102,.5)}
+
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .4s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:14px}
+.sub{color:var(--muted);font-size:13px;margin:6px 0 16px}
+code{background:rgba(0,255,102,.1);padding:2px 6px;border-radius:4px;color:var(--green)}
+
+.pin-area{display:flex;gap:10px;justify-content:center;margin-bottom:16px}
+.pin{width:52px;height:60px;text-align:center;font-size:24px;font-family:inherit;border-radius:8px;border:1px solid var(--border);background:rgba(0,255,102,.05);color:var(--green);transition:.25s}
+.pin:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(0,255,102,.15);transform:translateY(-2px)}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.input{width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:rgba(0,255,102,.05);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:10px;transition:.25s}
+.input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(0,255,102,.12)}
+.input::placeholder{color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:6px;cursor:pointer;transition:.25s;font-size:14px;font-family:inherit;font-weight:700}
+.btn-primary{background:var(--green);color:#000;border:1px solid var(--green)}
+.btn-primary:hover{box-shadow:0 0 20px rgba(0,255,102,.6);transform:translateY(-2px)}
+.btn-secondary{background:transparent;color:var(--green);border:1px solid var(--border)}
+.btn-secondary:hover{background:rgba(0,255,102,.1);border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+
+.result-card{margin-top:18px;background:rgba(0,255,102,.03);border:1px solid var(--border);border-radius:10px;padding:18px;animation:cardPop .4s ease}
+@keyframes cardPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.result-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.result-top h3{color:var(--green);font-size:19px;margin-bottom:6px}
+.tid{color:var(--muted);font-size:14px;white-space:nowrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;border:1px solid}
+.badge.ok{background:rgba(0,255,102,.12);color:var(--green);border-color:var(--green)}
+.badge.warn{background:rgba(255,204,0,.12);color:var(--warn);border-color:var(--warn)}
+.badge.off{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--border)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result-grid .full{grid-column:1/-1}
+.result-grid span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.result-grid b{font-size:14px;color:var(--text)}
+@media(max-width:420px){.result-grid{grid-template-columns:1fr}}
+
+.admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.emp-item{background:rgba(0,255,102,.03);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;opacity:0;animation:itemIn .4s ease forwards}
+@keyframes itemIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.emp-item h3{color:var(--green);font-size:17px;margin-bottom:4px}
+.emp-item p{font-size:13px;color:var(--text);padding:2px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+.hidden{display:none!important}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px}
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<div id="scanlines"></div>
+
+<div id="splash">
+  <h1 id="glitchName" class="glitch-name">JANKI</h1>
+  <p class="boot-line">&gt; initializing interface</p>
+</div>
+
+<div id="app">
+  <div class="wrap">
+    <header>
+      <div class="brand">&gt;_ Coding with <span class="wave"><span style="animation-delay:0s">J</span><span style="animation-delay:.1s">a</span><span style="animation-delay:.2s">n</span><span style="animation-delay:.3s">k</span><span style="animation-delay:.4s">i</span></span></div>
+      <span id="syncDot" title="Loading..." style="width:10px;height:10px;border-radius:50%;background:var(--muted);box-shadow:0 0 6px currentColor;flex-shrink:0"></span>
+    </header>
+
+    <div class="tabs">
+      <button id="tabEmp" class="active" onclick="showTab('emp')">👤 Employee</button>
+      <button id="tabAdmin" onclick="showTab('admin')">🔐 Admin Panel</button>
+    </div>
+
+    <section id="empSection" class="screen active">
+      <div class="card">
+        <h2>Enter Last 4 Digits of Tracking ID</h2>
+        <p class="sub">Demo: <code>1001</code> · <code>1002</code> · <code>1003</code></p>
+        <div class="pin-area">
+          <input class="pin" maxlength="1" inputmode="numeric">
+          <input class="pin" maxlength="1" inputmode="numeric">
+          <input class="pin" maxlength="1" inputmode="numeric">
+          <input class="pin" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="row" style="justify-content:center">
+          <button class="btn btn-primary" onclick="checkEmp()">🔍 Details</button>
+          <button class="btn btn-secondary" onclick="clearPins()">Clear</button>
+        </div>
+        <div id="empResult"></div>
+      </div>
+    </section>
+
+    <section id="adminLogin" class="screen">
+      <div class="card">
+        <h2>Admin Login</h2>
+        <p class="sub">Enter PIN to access the admin panel</p>
+        <input type="password" id="adminPass" class="input" placeholder="PIN">
+        <button class="btn btn-primary" onclick="doAdminLogin()">Login</button>
+        <div id="loginMsg" class="sub"></div>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="screen">
+      <div class="card">
+        <div class="admin-head">
+          <h2>Total Employees: <span id="totalCount" style="color:var(--green)"></span></h2>
+          <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('csvFile').click()">📤 Import CSV</button>
+          <button class="btn btn-primary" onclick="toggleForm()">➕ Add Employee</button>
+          <input type="file" id="csvFile" accept=".csv" hidden onchange="importCSV(event)">
+        </div>
+        <input type="text" id="sheetUrl" class="input hidden" placeholder="Google Sheet CSV link">
+        <div class="row" style="align-items:center">
+          <button class="btn btn-primary" onclick="autoLoadFromSheet()">🔄 Force Sync Now</button>
+          <span class="sub" style="margin:0">Auto-updates from the sheet every minute on every device.</span>
+        </div>
+        <div id="addForm" class="hidden">
+          <div class="form-grid">
+            <input id="fId" class="input" placeholder="Tracking ID">
+            <input id="fName" class="input" placeholder="Agent Name">
+            <input id="fOrder" class="input" placeholder="Order Id">
+            <input id="fCpd" class="input" placeholder="CPD Date" type="date">
+            <input id="fAttempts" class="input" placeholder="Attempts" type="number" min="0">
+            <input id="fStatus" class="input" placeholder="Current Status">
+            <input id="fCx" class="input" placeholder="CX No">
+            <input id="fDesc" class="input" placeholder="Item Description">
+          </div>
+          <button class="btn btn-primary" onclick="addEmp()">✅ Add Employee</button>
+        </div>
+        <input type="search" id="searchBox" class="input" placeholder="Search by name, tracking ID, status..." oninput="renderList()" style="margin-top:14px">
+        <div id="empList" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ---- Matrix digital rain ---- */
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+const rainChars = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const fontSize = 16;
+let drops = [];
+function setupRain(){
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const columns = Math.floor(canvas.width/fontSize);
+  drops = Array(columns).fill(1);
+}
+setupRain();
+window.addEventListener('resize', setupRain);
+function drawRain(){
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#00ff66';
+  ctx.font = fontSize+'px monospace';
+  for(let i=0;i<drops.length;i++){
+    const ch = rainChars[Math.floor(Math.random()*rainChars.length)];
+    ctx.fillText(ch, i*fontSize, drops[i]*fontSize);
+    if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(drawRain, 45);
+
+/* ---- Glitch decode name ---- */
+function decodeText(el, finalText){
+  const scrambleSet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&';
+  let progress = 0;
+  const timer = setInterval(()=>{
+    el.textContent = finalText.split('').map((ch,i)=>{
+      if(i < progress) return finalText[i];
+      return scrambleSet[Math.floor(Math.random()*scrambleSet.length)];
+    }).join('');
+    progress += 1/3;
+    if(progress >= finalText.length){ clearInterval(timer); el.textContent = finalText; }
+  }, 45);
+}
+
+const FIELDS = ['trackingId','agentName','orderId','cpdDate','attempts','currentStatus','cxNo','itemDesc'];
+let defaultData = [
+  { trackingId:'TRK1001', agentName:'Rahul Sharma', orderId:'ORD-2024-001', cpdDate:'2024-01-15', attempts:1, currentStatus:'Active', cxNo:'9876543210', itemDesc:'iPhone 15 Pro - 256GB' },
+  { trackingId:'TRK1002', agentName:'Priya Patel', orderId:'ORD-2024-002', cpdDate:'2024-01-20', attempts:2, currentStatus:'Active', cxNo:'9876543211', itemDesc:'MacBook Air M2 - 512GB' },
+  { trackingId:'TRK1003', agentName:'Amit Kumar', orderId:'ORD-2024-003', cpdDate:'2024-02-01', attempts:1, currentStatus:'On Leave', cxNo:'9876543212', itemDesc:'Samsung Galaxy S24 Ultra' }
+];
+let employees = [];
+try{ const r = localStorage.getItem('cwj_employees_v3'); employees = r ? JSON.parse(r) : defaultData; }
+catch(e){ employees = defaultData; }
+function saveData(){ try{ localStorage.setItem('cwj_employees_v3', JSON.stringify(employees)); }catch(e){} }
+
+let adminLogged = false;
+
+/* Basic deterrents against casual snooping — not real security, see note */
+document.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('keydown', e=>{
+  if(e.key==='F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key==='u')){
+    e.preventDefault();
+  }
+});
+
+function showTab(tab){
+  document.getElementById('tabEmp').classList.toggle('active', tab==='emp');
+  document.getElementById('tabAdmin').classList.toggle('active', tab==='admin');
+  document.getElementById('empSection').classList.toggle('active', tab==='emp');
+  document.getElementById('adminLogin').classList.toggle('active', tab==='admin' && !adminLogged);
+  document.getElementById('adminPanel').classList.toggle('active', tab==='admin' && adminLogged);
+  if(tab==='admin' && adminLogged) renderList();
+}
+const pins = document.querySelectorAll('.pin');
+pins.forEach((p,i)=>{
+  p.addEventListener('input', ()=>{ if(p.value && i<pins.length-1) pins[i+1].focus(); });
+  p.addEventListener('keydown', e=>{ if(e.key==='Backspace' && !p.value && i>0) pins[i-1].focus(); });
+});
+function clearPins(){ pins.forEach(p=>p.value=''); document.getElementById('empResult').innerHTML=''; pins[0].focus(); }
+function badgeClass(status){
+  const s = String(status||'').toLowerCase();
+  if(s.includes('active')) return 'ok';
+  if(s.includes('leave')) return 'warn';
+  return 'off';
+}
+function checkEmp(){
+  let pin = Array.from(pins).map(i=>i.value).join('');
+  if(pin.length!==4){ document.querySelector('.pin-area').classList.add('shake'); setTimeout(()=>document.querySelector('.pin-area').classList.remove('shake'),400); return; }
+  let emp = employees.find(e=>String(e.trackingId).slice(-4)===pin);
+  const box = document.getElementById('empResult');
+  if(emp){
+    box.innerHTML = `<div class="result-card">
+      <div class="result-top">
+        <div>
+          <h3>${emp.agentName}</h3>
+          <span class="badge ${badgeClass(emp.currentStatus)}">${emp.currentStatus}</span>
+        </div>
+        <div class="tid">${emp.trackingId}</div>
+      </div>
+      <div class="result-grid">
+        <div><span>Order Id</span><b>${emp.orderId}</b></div>
+        <div><span>CPD Date</span><b>${emp.cpdDate}</b></div>
+        <div><span>Attempts</span><b>${emp.attempts}</b></div>
+        <div><span>CX No</span><b>${emp.cxNo}</b></div>
+        <div class="full"><span>Item Description</span><b>${emp.itemDesc}</b></div>
+      </div>
+    </div>`;
+  } else {
+    box.innerHTML = `<div class="result-card" style="text-align:center"><span style="color:var(--danger);font-weight:700">No record found for this ID.</span></div>`;
+    document.querySelector('.pin-area').classList.add('shake'); setTimeout(()=>document.querySelector('.pin-area').classList.remove('shake'),400);
+  }
+}
+const ADMIN_HASH = 'd2b2ab03a4756c8b15ddbd9d02bd59925782d0bcbda20fd2b9b356e150e06911';
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function doAdminLogin(){
+  let pass = document.getElementById('adminPass').value;
+  const hash = await sha256Hex(pass);
+  if(hash === ADMIN_HASH){ adminLogged = true; document.getElementById('loginMsg').textContent=''; showTab('admin'); }
+  else { document.getElementById('loginMsg').textContent='Wrong PIN'; document.getElementById('adminLogin').classList.add('shake'); setTimeout(()=>document.getElementById('adminLogin').classList.remove('shake'),400); }
+}
+function logout(){ adminLogged=false; document.getElementById('adminPass').value=''; showTab('admin'); }
+function toggleForm(){ document.getElementById('addForm').classList.toggle('hidden'); }
+function renderList(){
+  document.getElementById('totalCount').textContent = employees.length;
+  const q = (document.getElementById('searchBox').value||'').toLowerCase();
+  const filtered = employees.filter(e => FIELDS.some(f=>String(e[f]||'').toLowerCase().includes(q)));
+  document.getElementById('empList').innerHTML = filtered.map((e,i)=>`
+    <div class="emp-item" style="animation-delay:${i*0.04}s">
+      <h3>${e.agentName}</h3>
+      <p>Tracking ID: ${e.trackingId}</p>
+      <p>Order Id: ${e.orderId}</p>
+      <p>CPD Date: ${e.cpdDate}</p>
+      <p>Attempts: ${e.attempts}</p>
+      <p>Current Status: ${e.currentStatus}</p>
+      <p>CX No: ${e.cxNo}</p>
+      <p>Item Description: ${e.itemDesc}</p>
+    </div>`).join('') || '<p class="sub">No matching records.</p>';
+}
+function addEmp(){
+  const id = document.getElementById('fId').value.trim();
+  if(!id) return;
+  employees.push({
+    trackingId:id,
+    agentName:document.getElementById('fName').value,
+    orderId:document.getElementById('fOrder').value,
+    cpdDate:document.getElementById('fCpd').value,
+    attempts:document.getElementById('fAttempts').value,
+    currentStatus:document.getElementById('fStatus').value,
+    cxNo:document.getElementById('fCx').value,
+    itemDesc:document.getElementById('fDesc').value
+  });
+  saveData(); renderList();
+  ['fId','fName','fOrder','fCpd','fAttempts','fStatus','fCx','fDesc'].forEach(id=>document.getElementById(id).value='');
+}
+function exportCSV(){
+  const header = 'Tracking ID,Agent Name,Order Id,CPD Date,Attempts,Current Status,CX No,Item Description';
+  const csv = header + '\n' + employees.map(e=>FIELDS.map(f=>`"${String(e[f]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download='employees.csv'; a.click();
+}
+function parseCSVLine(line){
+  const out = []; let cur = ''; let inQ = false;
+  for(let i=0;i<line.length;i++){
+    const ch = line[i];
+    if(inQ){
+      if(ch === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else { inQ = false; } }
+      else cur += ch;
+    } else {
+      if(ch === '"') inQ = true;
+      else if(ch === ',') { out.push(cur); cur=''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out.map(s=>s.trim());
+}
+function parseCSVText(text){
+  const lines = text.split('\n').map(l=>l.replace(/\r$/,'')).filter(l=>l.trim());
+  const rows = [];
+  lines.forEach((line,idx)=>{
+    if(idx===0 && line.toLowerCase().includes('tracking')) return;
+    const p = parseCSVLine(line);
+    if(p.length>=8) rows.push({trackingId:p[0],agentName:p[1],orderId:p[2],cpdDate:p[3],attempts:p[4],currentStatus:p[5],cxNo:p[6],itemDesc:p.slice(7).join(',')});
+  });
+  return rows;
+}
+function importCSV(event){
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    employees = employees.concat(parseCSVText(e.target.result));
+    saveData(); renderList();
+  };
+  reader.readAsText(file);
+}
+async function syncFromSheet(){
+  const url = document.getElementById('sheetUrl').value.trim();
+  const msg = document.getElementById('syncMsg');
+  if(!url){ if(msg){msg.textContent = 'Pehle Google Sheet ka CSV link daalein.'; msg.style.color = 'var(--warn)';} return; }
+  localStorage.setItem('cwj_sheet_url', url);
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('fetch failed');
+    const text = await res.text();
+    const rows = parseCSVText(text);
+    if(rows.length){
+      employees = rows; saveData(); renderList();
+      if(msg){ msg.textContent = 'Synced ' + rows.length + ' records — ' + new Date().toLocaleTimeString(); msg.style.color = 'var(--green)'; }
+    } else if(msg){
+      msg.textContent = 'Sheet me koi valid row nahi mili. Column order check karein.';
+      msg.style.color = 'var(--warn)';
+    }
+  } catch(err){
+    if(msg){ msg.textContent = 'Load nahi hua — yeh chat preview me blocked ho sakta hai. Apni final app (WebView) me try karein.'; msg.style.color = 'var(--danger)'; }
+  }
+}
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZT1jNBP9wnkXuuaSmNQHdJXtBz_aY4sOXhEaOXz0UFnMU4xws6rwKrIQe2nmv141hBgY4ZqPj9W79/pub?gid=0&single=true&output=csv';
+function setSyncStatus(ok){
+  const dot = document.getElementById('syncDot');
+  if(!dot) return;
+  dot.style.background = ok ? 'var(--green)' : 'var(--muted)';
+  dot.title = ok ? 'Live data from sheet' : 'Showing saved data on this device';
+}
+async function autoLoadFromSheet(){
+  try{
+    const res = await fetch(SHEET_CSV_URL, {cache:'no-store'});
+    if(!res.ok) throw new Error('bad response');
+    const text = await res.text();
+    const rows = parseCSVText(text);
+    if(rows.length){
+      employees = rows;
+      saveData();
+      if(document.getElementById('adminPanel').classList.contains('active')) renderList();
+      setSyncStatus(true);
+    } else { setSyncStatus(false); }
+  }catch(err){ setSyncStatus(false); }
+}
+
+window.addEventListener('load', ()=>{
+  decodeText(document.getElementById('glitchName'), 'JANKI');
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hidden');
+    document.getElementById('app').classList.add('show');
+  }, 2000);
+  autoLoadFromSheet();
+  setInterval(autoLoadFromSheet, 60000);
+});
+</script>
+</body>
+</html>
