@@ -133,6 +133,8 @@ code{background:rgba(32,213,255,.12);padding:2px 6px;border-radius:6px;color:var
 .result-grid .full{grid-column:1/-1}
 .result-grid span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 .result-grid b{font-size:14px;color:var(--text)}
+.result-grid b.attempt-red{color:var(--danger);font-weight:800}
+.result-grid b.attempt-green{color:var(--ok);font-weight:800}
 @media(max-width:420px){.result-grid{grid-template-columns:1fr}}
 .product-preview{margin-top:14px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:14px;opacity:0;animation:itemIn .4s ease .3s forwards}
 .product-icon{font-size:36px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(32,213,255,.15),rgba(91,16,232,.18));border-radius:14px;flex-shrink:0}
@@ -152,6 +154,9 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
 @keyframes alertShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
 @keyframes alertPop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .alert-text{flex:1}
+.stats-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat-pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:12px;color:var(--muted);backdrop-filter:blur(10px)}
+.stat-pill b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -176,6 +181,11 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
       <div class="brand">FLIP-BUDDY</div>
       <span id="syncDot" title="Loading..." style="width:10px;height:10px;border-radius:50%;background:var(--muted);box-shadow:0 0 6px currentColor;flex-shrink:0"></span>
     </header>
+
+    <div class="stats-bar">
+      <span class="stat-pill">👁️ <b id="visitCount">—</b> Visits</span>
+      <span class="stat-pill" id="onlineStatus">🟢 Online</span>
+    </div>
 
     <div id="alertBanner" class="alert-banner hidden">
       <span class="alert-icon">⚠️</span>
@@ -316,11 +326,21 @@ function getProductIcon(desc){
   return '📦';
 }
 function getStage(status){
-  const s = String(status||'').toLowerCase();
-  const undeliveredReasons = ['cnr','rfr','damage','ncd','undeliver'];
-  if(undeliveredReasons.some(r=>s.includes(r))) return 1;
+  const raw = String(status||'');
+  const s = raw.toLowerCase();
+  const tokens = raw.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const exactCodes = ['CNR','RFR','NCD','ICA','ORC'];
+  if(tokens.some(t=>exactCodes.includes(t))) return 1;
+  if(s.includes('damage') || s.includes('undeliver')) return 1;
   if(s.includes('deliver')) return 2;
   return 0;
+}
+function getAttemptClass(status, attempts){
+  const tokens = String(status||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const n = parseInt(attempts, 10);
+  if(tokens.includes('ORC')) return 'attempt-red';
+  if(!isNaN(n) && n >= 3) return 'attempt-red';
+  return 'attempt-green';
 }
 function renderTimeline(stageIdx){
   return STAGES.map((label,i)=>{
@@ -352,7 +372,7 @@ function checkEmp(){
       <div class="timeline">${renderTimeline(stageIdx)}</div>
       <div class="result-grid">
         <div><span>Order Id</span><b>${emp.orderId}</b></div>
-        <div><span>Attempts</span><b>${emp.attempts}</b></div>
+        <div><span>Attempts</span><b class="${getAttemptClass(emp.currentStatus, emp.attempts)}">${emp.attempts}</b></div>
         <div><span>CX No</span><b>${emp.cxNo}</b></div>
         <div><span>Pincode</span><b>${emp.pincode||'N/A'}</b></div>
         <div><span>Profile ID</span><b>${emp.profileId||'N/A'}</b></div>
@@ -468,7 +488,7 @@ const ROAST_LINES = [
   n => `Sabse zyada pending ${n} ke naam — record banane ka shauk hai kya?`,
   n => `${n}, delivery kam aur bahane zyada ho rahe hain lagta hai!`
 ];
-function getTopOFDAgent(){
+function getTopOFDAgents(limit){
   const counts = {};
   employees.forEach(e=>{
     if(getStage(e.currentStatus) === 0){
@@ -476,18 +496,20 @@ function getTopOFDAgent(){
       counts[name] = (counts[name]||0) + 1;
     }
   });
-  let top = null, max = 0;
-  for(const name in counts){ if(counts[name] > max){ max = counts[name]; top = name; } }
-  return top ? {name: top, count: max} : null;
+  return Object.entries(counts).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0, limit||3);
 }
+let roastIndex = 0;
 function updateAlertBanner(){
   const banner = document.getElementById('alertBanner');
   if(!banner) return;
-  const top = getTopOFDAgent();
-  if(!top){ banner.classList.add('hidden'); return; }
+  const tops = getTopOFDAgents(3);
+  if(!tops.length){ banner.classList.add('hidden'); return; }
   banner.classList.remove('hidden');
-  const line = ROAST_LINES[Math.floor(Math.random()*ROAST_LINES.length)](top.name);
-  banner.querySelector('.alert-text').textContent = `${line} (${top.count} OFD pending)`;
+  const i = roastIndex % tops.length;
+  const current = tops[i];
+  roastIndex++;
+  const line = ROAST_LINES[Math.floor(Math.random()*ROAST_LINES.length)](current.name);
+  banner.querySelector('.alert-text').textContent = `#${i+1} — ${line} (${current.count} OFD pending)`;
 }
 const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZT1jNBP9wnkXuuaSmNQHdJXtBz_aY4sOXhEaOXz0UFnMU4xws6rwKrIQe2nmv141hBgY4ZqPj9W79/pub?gid=0&single=true&output=csv';
 function setSyncStatus(ok){
@@ -511,6 +533,24 @@ async function autoLoadFromSheet(){
   }catch(err){ setSyncStatus(false); }
 }
 
+async function loadVisitCount(){
+  const el = document.getElementById('visitCount');
+  if(!el) return;
+  try{
+    const res = await fetch('https://countapi.mileshilliard.com/api/v1/hit/flip-buddy-janki-visits-v1', {cache:'no-store'});
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    el.textContent = data.value;
+  }catch(err){ el.textContent = '—'; }
+}
+function updateOnlineStatus(){
+  const el = document.getElementById('onlineStatus');
+  if(!el) return;
+  el.innerHTML = navigator.onLine ? '🟢 Online' : '🔴 Offline';
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
 window.addEventListener('load', ()=>{
   const starBox = document.getElementById('stars');
   for(let i=0;i<22;i++){
@@ -528,6 +568,8 @@ window.addEventListener('load', ()=>{
   setInterval(autoLoadFromSheet, 60000);
   updateAlertBanner();
   setInterval(updateAlertBanner, 6000);
+  loadVisitCount();
+  updateOnlineStatus();
 });
 </script>
 </body>
