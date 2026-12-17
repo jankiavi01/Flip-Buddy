@@ -1,0 +1,13 @@
+{
+  "name": "FLIP-BUDDY",
+  "short_name": "FLIP-BUDDY",
+  "description": "Flipkart hub delivery tracking dashboard, developed by Janki",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090D35",
+  "theme_color": "#5B10E8",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
