@@ -2,175 +2,745 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Be Right Back</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>FLIP-BUDDY</title>
+<meta name="claude:search" content="FLIP-BUDDY — a Midnight/Purple/Electric-Blue/Cyan glassmorphism delivery tracking dashboard for Flipkart hub staff, developed by Janki. Tap-to-call, barcode scanning, agent search, live OFD/Undelivered/Delivered overview, a top-3 shame alert and a top-3 praise banner, per-shipment remarks, and offline PWA support, on top of animated blobs/stars background, glass cards, and a 5-second splash. Employees enter the last 4 digits of a tracking ID to see a progress timeline and route bar; an admin panel (PIN protected) manages the full shipment list with CSV import/export and live Google Sheet auto-sync.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5B10E8">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&family=Abril+Fatface&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg1:#0f1020;
-    --bg2:#1b1340;
-    --card-bg: rgba(255,255,255,0.08);
-    --card-border: rgba(255,255,255,0.18);
-    --text:#ffffff;
-    --sub: rgba(255,255,255,0.75);
-    --dot:#7CFFB2;
-  }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body{
-    height:100%;
-    margin:0;
-    overflow:hidden;
-    background: radial-gradient(1200px 800px at 20% 20%, var(--bg2), var(--bg1) 60%);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    user-select:none;
-    -webkit-user-select:none;
-  }
+:root{
+  --bg:#090D35; --bg2:#0d1150; --purple:#5B10E8; --blue:#0A84FF; --cyan:#19F0FF;
+  --text:#eef1ff; --muted:#9aa3d8; --card:rgba(255,255,255,.07); --border:rgba(255,255,255,.14);
+  --ok:#2ee6a6; --warn:#ffd166; --danger:#ff5d7a;
+  color-scheme: dark;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;font-weight:500;background:var(--bg);color:var(--text);height:100%;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:9;background:var(--bg)}
+h1,h2,h3{font-family:'Poppins',sans-serif;font-weight:700}
+.premium{font-family:'Playfair Display',serif;font-style:italic;font-weight:700}
 
-  /* blurred decorative blobs to simulate a "blurred app behind" feel */
-  .blob{
-    position:fixed;
-    border-radius:50%;
-    filter: blur(70px);
-    opacity:0.55;
-    z-index:0;
-  }
-  .blob1{ width:420px; height:420px; background:#6C5CE7; top:-120px; left:-100px; }
-  .blob2{ width:360px; height:360px; background:#00C2A8; bottom:-140px; right:-80px; }
-  .blob3{ width:300px; height:300px; background:#FF6AD5; top:40%; left:60%; transform:translate(-50%,-50%); }
+/* ---------- Animated gradient-blob background (persistent) ---------- */
+#blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 65%)}
+.blob{position:absolute;border-radius:50%;filter:blur(48px);opacity:.55;will-change:transform;transform:translateZ(0)}
+#stars{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;transform:translateZ(0)}
+.star{position:absolute;bottom:-6px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,.65) 55%,transparent 75%);opacity:0;will-change:transform,opacity;animation:starRise linear infinite}
+@keyframes starRise{0%{transform:translateY(0);opacity:0}18%{opacity:1}55%{opacity:.85}100%{transform:translateY(-50vh);opacity:0}}
+.blob.b1{width:60vw;height:60vw;background:var(--purple);top:-15%;left:-15%;animation:floatA 16s ease-in-out infinite}
+.blob.b2{width:55vw;height:55vw;background:var(--blue);bottom:-20%;right:-15%;animation:floatB 20s ease-in-out infinite}
+.blob.b3{width:38vw;height:38vw;background:var(--cyan);top:35%;right:-10%;animation:floatC 14s ease-in-out infinite;opacity:.5}
+@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6%,8%) scale(1.1)}}
+@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-8%,-6%) scale(1.08)}}
+@keyframes floatC{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5%,10%) scale(1.15)}}
 
-  /* subtle app-like blurred "content" grid in the backdrop */
-  .backdrop-grid{
-    position:fixed; inset:0;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
-    background-size: 40px 40px;
-    filter: blur(2px);
-    z-index:0;
-  }
+/* ---------- Splash: 5s animated reveal ---------- */
+#splash{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;transition:opacity .7s ease}
+#splash.hidden{opacity:0;pointer-events:none}
+.sp-title{position:relative;z-index:2;font-weight:800;font-size:clamp(36px,12vw,76px);letter-spacing:1px;opacity:0;background:linear-gradient(100deg,var(--cyan),var(--blue) 55%,var(--purple));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 20px rgba(32,213,255,.35));animation:spIn .7s cubic-bezier(.2,.9,.25,1) .3s forwards,shine 4s linear 1s infinite}
+@keyframes shine{to{background-position:220% center}}
+@keyframes spIn{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.sp-tagwrap{position:relative;z-index:2;height:30px}
+.sp-credit{font-family:'Abril Fatface',serif;font-weight:900;font-size:20px;letter-spacing:.5px;background:linear-gradient(100deg,var(--cyan),var(--blue),var(--purple),var(--cyan));background-size:280% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tagIn .6s ease 1.1s forwards,shine 5s linear 1.1s infinite,brandGlow 2.4s ease-in-out 1.1s infinite}
+.sp-tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;opacity:0}
+.sp-tag.t1{animation:tagIn .5s ease 1.1s forwards,tagOut .5s ease 2.6s forwards}
+.sp-tag.t2{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:16px;letter-spacing:2px;text-transform:none;color:var(--cyan);opacity:0;animation:tagIn .6s ease 3s forwards}
+@keyframes tagIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes tagOut{to{opacity:0}}
 
-  .overlay{
-    position:fixed; inset:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index:5;
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    background: rgba(10,8,30,0.35);
-    padding: 24px;
-  }
+/* ---------- App shell ---------- */
+#app{position:relative;z-index:1;display:none;min-height:100%;padding:18px 16px 60px}
+#app.show{display:block;animation:appIn .6s ease}
+@keyframes appIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:760px;margin:0 auto}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;margin-bottom:18px;background:var(--purple);border:1px solid rgba(255,255,255,.18);border-radius:18px}
+.brand{font-family:'Poppins',sans-serif;font-weight:800;font-size:20px;letter-spacing:.5px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5),0 1px 0 rgba(0,0,0,.3)}
+@keyframes brandGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(25,240,255,.35))}50%{filter:drop-shadow(0 0 14px rgba(25,240,255,.75))}}
 
-  .card{
-    width:100%;
-    max-width:420px;
-    text-align:center;
-    background: var(--card-bg);
-    border:1px solid var(--card-border);
-    border-radius:24px;
-    padding:40px 28px 36px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
-  }
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:5px;margin-bottom:18px;backdrop-filter:blur(10px)}
+.tabs button{flex:1;padding:10px;border:none;border-radius:12px;background:transparent;color:var(--muted);font-family:inherit;font-weight:600;cursor:pointer;transition:.3s}
+.tabs button.active{background:linear-gradient(120deg,var(--purple),var(--blue));color:#fff;box-shadow:0 4px 18px rgba(8,123,255,.4)}
+#tabAdmin.active{background:linear-gradient(120deg,var(--blue),var(--cyan));color:#06122b}
 
-  .status{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    padding:6px 14px;
-    border-radius:999px;
-    background: rgba(124,255,178,0.12);
-    border:1px solid rgba(124,255,178,0.35);
-    font-size:12px;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--dot);
-    margin-bottom:22px;
-  }
-  .status .dot{
-    width:8px; height:8px; border-radius:50%;
-    background:var(--dot);
-    box-shadow:0 0 0 0 rgba(124,255,178,0.6);
-    animation: pulse 1.8s infinite;
-  }
-  @keyframes pulse{
-    0%{ box-shadow:0 0 0 0 rgba(124,255,178,0.55); }
-    70%{ box-shadow:0 0 0 10px rgba(124,255,178,0); }
-    100%{ box-shadow:0 0 0 0 rgba(124,255,178,0); }
-  }
+.screen{display:none}
+.screen.active{display:block;animation:screenIn .4s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);animation:cardPop .45s ease}
+.card::before,.result-card::before{content:"";position:absolute;top:0;left:0;width:55%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.07),transparent);will-change:transform;transform:translateX(-160%) skewX(-20deg);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+.card::after,.result-card::after{content:"";position:absolute;top:0;left:14%;right:14%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--purple),transparent);opacity:.65;pointer-events:none}
+@keyframes sheen{0%,15%{transform:translateX(-160%) skewX(-20deg)}75%,100%{transform:translateX(260%) skewX(-20deg)}}
+.sub{color:var(--muted);font-size:13px;margin:6px 0 16px}
+code{background:rgba(32,213,255,.12);padding:2px 6px;border-radius:6px;color:var(--cyan)}
 
-  .icon{
-    width:72px; height:72px;
-    margin:0 auto 20px;
-    border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    background: rgba(255,255,255,0.10);
-    border:1px solid rgba(255,255,255,0.18);
-  }
-  .icon svg{ width:34px; height:34px; }
+.pin-area{display:flex;gap:10px;justify-content:center;margin-bottom:16px}
+.pin{width:52px;height:60px;text-align:center;font-size:24px;font-family:inherit;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--cyan);transition:.25s}
+.pin:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(32,213,255,.18);transform:translateY(-2px);animation:pinGlow 1.2s ease-in-out infinite}
+@keyframes pinGlow{50%{box-shadow:0 0 0 7px rgba(32,213,255,.08)}}
+.shake{animation:inputShake .4s}
+@keyframes inputShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
-  h1{
-    margin:0 0 10px;
-    font-size:26px;
-    font-weight:700;
-    color:var(--text);
-  }
-  p{
-    margin:0;
-    font-size:15px;
-    line-height:1.5;
-    color:var(--sub);
-  }
-  .sub-small{
-    margin-top:18px;
-    font-size:12px;
-    color: rgba(255,255,255,0.45);
-    letter-spacing:0.02em;
-  }
+.input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font-family:inherit;font-size:15px;margin-bottom:10px;transition:.25s}
+.input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(32,213,255,.15)}
+.input::placeholder{color:var(--muted)}
+textarea.input{resize:vertical;font-family:inherit}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:999px;cursor:pointer;transition:.25s;font-size:14px;font-family:inherit;font-weight:600}
+.btn:active{transform:scale(.95)}
+#syncDot{transition:background .4s ease;animation:dotPulse 1.6s ease-in-out infinite}
+@keyframes dotPulse{50%{opacity:.45}}
+#addForm{overflow:hidden;max-height:600px;opacity:1;transition:max-height .4s ease,opacity .3s ease,margin-top .4s ease}
+#addForm.collapsed{max-height:0;opacity:0;margin-top:0}
+.btn-primary{background:linear-gradient(120deg,var(--purple),var(--blue),var(--cyan),var(--purple));background-size:260% auto;color:#fff;border:none;animation:shine 5s linear infinite}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(8,123,255,.45);transform:translateY(-2px)}
+.btn-secondary{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:rgba(255,255,255,.12);border-color:var(--cyan)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+
+.result-card{position:relative;overflow:hidden;margin-top:18px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:18px;padding:18px;animation:cardPop .4s ease;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+@keyframes cardPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.result-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.result-top h3{color:var(--text);font-size:19px;margin-bottom:6px}
+.tid{color:var(--muted);font-size:14px;white-space:nowrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid}
+.badge.ok{background:rgba(46,230,166,.14);color:var(--ok);border-color:var(--ok)}
+.badge.warn{background:rgba(255,209,102,.14);color:var(--warn);border-color:var(--warn)}
+.badge.off{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--border)}
+.eta-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(32,213,255,.1);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--text);margin-bottom:12px}
+.eta-badge b{color:var(--cyan)}
+.sla-alert{display:flex;align-items:center;gap:6px;background:rgba(255,93,122,.12);border:1px solid rgba(255,93,122,.35);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--danger);margin-bottom:14px}
+.route-track{margin-bottom:20px}
+.route-line{position:relative;height:4px;background:var(--border);border-radius:2px;margin:20px 4px 8px}
+.route-fill{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue),var(--cyan));border-radius:2px;transition:width .6s ease}
+.route-van{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:18px;filter:drop-shadow(0 0 6px rgba(32,213,255,.7));transition:left .6s ease;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-62%)}}
+.route-stops{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:0 2px}
+.timeline{margin:4px 0 18px;padding-left:4px;border-left:2px solid var(--border)}
+.tl-step{position:relative;padding:0 0 18px 20px}
+.tl-step:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-7px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--border)}
+.tl-step.done .tl-dot{background:var(--cyan);border-color:var(--cyan)}
+.tl-step.current .tl-dot{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 4px rgba(32,213,255,.25);animation:pulseDot 1.4s ease infinite}
+@keyframes pulseDot{50%{box-shadow:0 0 0 7px rgba(32,213,255,.08)}}
+.tl-label{font-size:13px;color:var(--muted)}
+.tl-step.done .tl-label,.tl-step.current .tl-label{color:var(--text);font-weight:700}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result-grid>div{opacity:0;animation:itemIn .4s ease forwards}
+.result-grid>div:nth-child(1){animation-delay:.05s}
+.result-grid>div:nth-child(2){animation-delay:.1s}
+.result-grid>div:nth-child(3){animation-delay:.15s}
+.result-grid>div:nth-child(4){animation-delay:.2s}
+.result-grid>div:nth-child(5){animation-delay:.25s}
+.result-grid>div:nth-child(6){animation-delay:.3s}
+.result-grid .full{grid-column:1/-1}
+.result-grid span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.result-grid b{font-size:14px;color:var(--text)}
+.result-grid b.attempt-red{color:var(--danger);font-weight:800}
+.result-grid b.attempt-green{color:var(--ok);font-weight:800}
+.result-grid a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.result-grid a:active{opacity:.7}
+@media(max-width:420px){.result-grid{grid-template-columns:1fr}}
+.product-preview{margin-top:14px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:14px;opacity:0;animation:itemIn .4s ease .3s forwards}
+.product-icon{font-size:36px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(32,213,255,.15),rgba(91,16,232,.18));border-radius:14px;flex-shrink:0}
+.product-name{font-size:13px;color:var(--muted);line-height:1.4}
+.remark-box{margin-top:14px;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.3);border-radius:14px;padding:14px;opacity:0;animation:itemIn .4s ease .35s forwards}
+
+.admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.emp-item{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;opacity:0;animation:itemIn .4s ease forwards}
+@keyframes itemIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.emp-item h3{color:var(--cyan);font-size:17px;margin-bottom:4px}
+.emp-item p{font-size:13px;color:var(--text);padding:2px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+.hidden{display:none!important}
+input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
+.alert-banner{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,rgba(255,93,122,.18),rgba(255,209,102,.12));border:1px solid rgba(255,93,122,.35);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--text);animation:alertPop .4s ease}
+.alert-icon{font-size:16px;flex-shrink:0;animation:alertShake 1.2s ease-in-out infinite}
+@keyframes alertShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+@keyframes alertPop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.alert-text{flex:1}
+.praise-banner{background:linear-gradient(120deg,rgba(46,230,166,.18),rgba(32,213,255,.12));border-color:rgba(46,230,166,.35);margin-bottom:16px}
+.praise-banner .alert-icon{animation:trophyBounce 1.4s ease-in-out infinite}
+@keyframes trophyBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.stats-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat-pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:12px;color:var(--muted);backdrop-filter:blur(10px)}
+.stat-pill b{color:var(--text)}
+.overview-stats{display:flex;gap:10px;margin-bottom:16px}
+.ov-pill{flex:1;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:10px 6px}
+.ov-pill b{display:block;font-size:20px;font-weight:800}
+.ov-pill span{font-size:11px;color:var(--muted)}
+.ov-ofd b{color:var(--warn)}
+.ov-und b{color:var(--danger)}
+.ov-del b{color:var(--ok)}
+.scan-overlay{position:fixed;inset:0;z-index:50;background:rgba(5,6,25,.92);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.scan-box{width:min(92vw,420px);background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px}
+#scanVideo{width:100%;border-radius:14px;background:#000;margin-bottom:10px;max-height:50vh;object-fit:cover;display:block}
 </style>
 </head>
 <body>
 
-  <div class="blob blob1"></div>
-  <div class="blob blob2"></div>
-  <div class="blob blob3"></div>
-  <div class="backdrop-grid"></div>
+<div id="blobs">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<div id="stars"></div>
 
-  <div class="overlay" id="overlay">
-    <div class="card">
-      <div class="status"><span class="dot"></span>On a short break</div>
-      <div class="icon">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 7V12L15 14" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="1.8"/>
-        </svg>
-      </div>
-      <h1>Hello Buddy 👋</h1>
-      <p>We'll be back soon — just taking a short break.<br>Thanks for your patience!</p>
-      <div class="sub-small">Please check back in a little while</div>
-    </div>
+<div id="splash">
+  <h1 class="sp-title">FLIP-BUDDY</h1>
+  <div class="sp-tagwrap">
+    <span class="sp-tag t1 sp-credit">Coded By Janki</span>
   </div>
+</div>
+
+<div id="scanOverlay" class="scan-overlay hidden">
+  <div class="scan-box">
+    <video id="scanVideo" autoplay playsinline muted></video>
+    <p class="sub" id="scanMsg" style="text-align:center;margin-top:0">Point camera at the barcode</p>
+    <button class="btn btn-secondary" style="width:100%" onclick="closeScanner()">Cancel</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="wrap">
+    <header>
+      <div class="brand">FLIP-BUDDY</div>
+      <span id="syncDot" title="Loading..." style="width:10px;height:10px;border-radius:50%;background:var(--muted);box-shadow:0 0 6px currentColor;flex-shrink:0"></span>
+    </header>
+
+    <div class="stats-bar">
+      <span class="stat-pill">👁️ <b id="visitCount">—</b> Visits</span>
+      <span class="stat-pill" id="onlineStatus">🟢 Online</span>
+    </div>
+
+    <div id="alertBanner" class="alert-banner hidden">
+      <span class="alert-icon">⚠️</span>
+      <span class="alert-text"></span>
+    </div>
+    <div id="praiseBanner" class="alert-banner praise-banner hidden">
+      <span class="alert-icon">🏆</span>
+      <span class="alert-text"></span>
+    </div>
+
+    <div class="tabs">
+      <button id="tabEmp" class="active" onclick="showTab('emp')">👤 Employee</button>
+      <button id="tabAdmin" onclick="showTab('admin')">🔐 Admin Panel</button>
+    </div>
+
+    <section id="empSection" class="screen active">
+      <div class="card">
+        <h2>Enter Last 4 Digits of Tracking ID</h2>
+        <p class="sub">Demo: <code>1001</code> · <code>1002</code> · <code>1003</code></p>
+        <div id="overviewStats" class="overview-stats"></div>
+        <div class="pin-area">
+          <input class="pin" maxlength="1" inputmode="numeric">
+          <input class="pin" maxlength="1" inputmode="numeric">
+          <input class="pin" maxlength="1" inputmode="numeric">
+          <input class="pin" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="row" style="justify-content:center">
+          <button class="btn btn-primary" onclick="checkEmp()">🔍 Details</button>
+          <button class="btn btn-secondary" onclick="clearPins()">Clear</button>
+          <button class="btn btn-secondary" onclick="openScanner()">📷 Scan</button>
+        </div>
+        <div id="empResult"></div>
+        <p class="sub" style="text-align:center;margin:16px 0 8px">— or search by agent —</p>
+        <input type="text" id="agentSearch" class="input" placeholder="Agent name">
+        <button class="btn btn-secondary" style="width:100%" onclick="searchByAgent()">🔍 Find Agent's Shipments</button>
+        <div id="agentResults" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="adminLogin" class="screen">
+      <div class="card">
+        <h2>Admin Login</h2>
+        <p class="sub">Enter PIN to access the admin panel</p>
+        <input type="password" id="adminPass" class="input" placeholder="PIN">
+        <button class="btn btn-primary" onclick="doAdminLogin()">Login</button>
+        <div id="loginMsg" class="sub"></div>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="screen">
+      <div class="card">
+        <div class="admin-head">
+          <h2>Total Employees: <span id="totalCount" style="color:var(--cyan)"></span></h2>
+          <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('csvFile').click()">📤 Import CSV</button>
+          <button class="btn btn-primary" onclick="toggleForm()">➕ Add Employee</button>
+          <input type="file" id="csvFile" accept=".csv" hidden onchange="importCSV(event)">
+        </div>
+        <div class="row" style="align-items:center">
+          <button class="btn btn-primary" onclick="autoLoadFromSheet()">🔄 Force Sync Now</button>
+          <span class="sub" style="margin:0">Auto-updates from the sheet every minute on every device.</span>
+        </div>
+        <div id="addForm" class="collapsed">
+          <div class="form-grid">
+            <input id="fId" class="input" placeholder="Tracking ID">
+            <input id="fName" class="input" placeholder="Agent Name">
+            <input id="fOrder" class="input" placeholder="Order Id">
+            <input id="fCpd" class="input" placeholder="CPD Date" type="date">
+            <input id="fAttempts" class="input" placeholder="Attempts" type="number" min="0">
+            <input id="fStatus" class="input" placeholder="Current Status">
+            <input id="fCx" class="input" placeholder="CX No">
+            <input id="fPincode" class="input" placeholder="Pincode">
+            <input id="fProfileId" class="input" placeholder="Profile ID">
+            <input id="fDesc" class="input" placeholder="Item Description">
+          </div>
+          <button class="btn btn-primary" onclick="addEmp()">✅ Add Employee</button>
+        </div>
+        <input type="search" id="searchBox" class="input" placeholder="Search by name, tracking ID, status..." oninput="renderList()" style="margin-top:14px">
+        <div id="empList" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </div>
+</div>
 
 <script>
-  // Best-effort lock: block context menu, text selection, pinch-zoom gestures
-  document.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('selectstart', e => e.preventDefault());
-  document.addEventListener('gesturestart', e => e.preventDefault());
-  document.addEventListener('touchmove', function(e){
-    if (e.scale !== 1) e.preventDefault();
-  }, { passive:false });
+const FIELDS = ['trackingId','agentName','orderId','cpdDate','attempts','currentStatus','cxNo','itemDesc','pincode','profileId'];
+let defaultData = [
+  { trackingId:'TRK1001', agentName:'Rahul Sharma', orderId:'ORD-2024-001', cpdDate:'2024-01-15', attempts:1, currentStatus:'Active', cxNo:'9876543210', itemDesc:'iPhone 15 Pro - 256GB', pincode:'110001', profileId:'PRF1001' },
+  { trackingId:'TRK1002', agentName:'Priya Patel', orderId:'ORD-2024-002', cpdDate:'2024-01-20', attempts:2, currentStatus:'Active', cxNo:'9876543211', itemDesc:'MacBook Air M2 - 512GB', pincode:'226001', profileId:'PRF1002' },
+  { trackingId:'TRK1003', agentName:'Amit Kumar', orderId:'ORD-2024-003', cpdDate:'2024-02-01', attempts:1, currentStatus:'On Leave', cxNo:'9876543212', itemDesc:'Samsung Galaxy S24 Ultra', pincode:'400001', profileId:'PRF1003' }
+];
+let employees = [];
+try{ const r = localStorage.getItem('cwj_employees_v3'); employees = r ? JSON.parse(r) : defaultData; }
+catch(e){ employees = defaultData; }
+function saveData(){ try{ localStorage.setItem('cwj_employees_v3', JSON.stringify(employees)); }catch(e){} }
 
-  // Best-effort back-button / navigation trap.
-  // Keeps re-pushing the current state so a back gesture doesn't leave this page.
-  history.pushState(null, '', location.href);
-  window.addEventListener('popstate', function () {
-    history.pushState(null, '', location.href);
-  });
-
-  // Warn on attempts to close/refresh (desktop browsers only; most mobile WebViews ignore this)
-  window.addEventListener('beforeunload', function (e) {
+let adminLogged = false;
+document.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('keydown', e=>{
+  if(e.key==='F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key==='u')){
     e.preventDefault();
-    e.returnValue = '';
-  });
-</script>
+  }
+});
 
+function showTab(tab){
+  document.getElementById('tabEmp').classList.toggle('active', tab==='emp');
+  document.getElementById('tabAdmin').classList.toggle('active', tab==='admin');
+  document.getElementById('empSection').classList.toggle('active', tab==='emp');
+  document.getElementById('adminLogin').classList.toggle('active', tab==='admin' && !adminLogged);
+  document.getElementById('adminPanel').classList.toggle('active', tab==='admin' && adminLogged);
+  if(tab==='admin' && adminLogged) renderList();
+}
+const pins = document.querySelectorAll('.pin');
+pins.forEach((p,i)=>{
+  p.addEventListener('input', ()=>{ if(p.value && i<pins.length-1) pins[i+1].focus(); });
+  p.addEventListener('keydown', e=>{ if(e.key==='Backspace' && !p.value && i>0) pins[i-1].focus(); });
+});
+function clearPins(){ pins.forEach(p=>p.value=''); document.getElementById('empResult').innerHTML=''; pins[0].focus(); }
+function badgeClass(status){
+  const s = String(status||'').toLowerCase();
+  if(s.includes('active')) return 'ok';
+  if(s.includes('leave')) return 'warn';
+  return 'off';
+}
+const STAGES = ['OFD','Undelivered','Delivered'];
+function getProductIcon(desc){
+  const d = String(desc||'').toLowerCase();
+  const map = [
+    [['iphone','smartphone','mobile phone',' phone','galaxy','pixel','oneplus','redmi'],'📱'],
+    [['laptop','macbook','notebook','chromebook'],'💻'],
+    [['tablet','ipad'],'📓'],
+    [['watch'],'⌚'],
+    [['shoe','sneaker','footwear','sandal'],'👟'],
+    [['shirt','tshirt','jacket','jeans','kurta','saree','apparel','clothing'],'👕'],
+    [['tv','television','monitor'],'📺'],
+    [['camera','dslr'],'📷'],
+    [['headphone','earphone','earbud','airpods'],'🎧'],
+    [['book','novel'],'📚'],
+    [['bag','backpack','handbag'],'🎒'],
+    [['stove','gas'],'🔥'],
+    [['fridge','refrigerator','microwave','mixer','cooker','oven','appliance'],'🔌'],
+    [['game','console','playstation','xbox','nintendo'],'🎮']
+  ];
+  for(const [keywords,icon] of map){ if(keywords.some(k=>d.includes(k))) return icon; }
+  return '📦';
+}
+function getStage(status){
+  const raw = String(status||'');
+  const s = raw.toLowerCase();
+  const tokens = raw.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const exactCodes = ['CNR','RFR','NCD','ICA','ORC'];
+  if(tokens.some(t=>exactCodes.includes(t))) return 1;
+  if(s.includes('damage') || s.includes('undeliver')) return 1;
+  if(s.includes('deliver')) return 2;
+  return 0;
+}
+function getAttemptClass(status, attempts){
+  const tokens = String(status||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  const n = parseInt(attempts, 10);
+  if(tokens.includes('ORC')) return 'attempt-red';
+  if(!isNaN(n) && n >= 3) return 'attempt-red';
+  return 'attempt-green';
+}
+function getPendingDays(cpdDate){
+  if(!cpdDate) return null;
+  const d = new Date(cpdDate);
+  if(isNaN(d.getTime())) return null;
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+function getRemark(trackingId){
+  try{ const all = JSON.parse(localStorage.getItem('cwj_remarks')||'{}'); return all[trackingId] || {}; }
+  catch(e){ return {}; }
+}
+function saveRemark(trackingId){
+  try{
+    const all = JSON.parse(localStorage.getItem('cwj_remarks')||'{}');
+    all[trackingId] = { text: document.getElementById('remarkText').value, nextDate: document.getElementById('remarkDate').value };
+    localStorage.setItem('cwj_remarks', JSON.stringify(all));
+    const btn = event.target;
+    const original = btn.textContent;
+    btn.textContent = '✅ Saved on this device';
+    setTimeout(()=>{ btn.textContent = original; }, 1800);
+  }catch(e){}
+}
+function renderTimeline(stageIdx){
+  return STAGES.map((label,i)=>{
+    const state = i<stageIdx ? 'done' : (i===stageIdx ? 'current' : '');
+    return `<div class="tl-step ${state}"><span class="tl-dot"></span><span class="tl-label">${label}</span></div>`;
+  }).join('');
+}
+function checkEmp(){
+  let pin = Array.from(pins).map(i=>i.value).join('');
+  if(pin.length!==4){ document.querySelector('.pin-area').classList.add('shake'); setTimeout(()=>document.querySelector('.pin-area').classList.remove('shake'),400); return; }
+  let emp = employees.find(e=>String(e.trackingId).slice(-4)===pin);
+  const box = document.getElementById('empResult');
+  if(emp){
+    const stageIdx = getStage(emp.currentStatus);
+    const pct = (stageIdx/(STAGES.length-1))*100;
+    const pendingDays = getPendingDays(emp.cpdDate);
+    const slaHtml = (stageIdx===1 && pendingDays!==null && pendingDays>0) ? `<div class="sla-alert">⏱️ ${pendingDays} din se pending hai</div>` : '';
+    const remark = getRemark(emp.trackingId);
+    const remarkHtml = stageIdx===1 ? `
+      <div class="remark-box">
+        <p class="sub" style="margin:0 0 6px">📝 Remark / Next Attempt (saved on this device only)</p>
+        <textarea id="remarkText" class="input" rows="2" placeholder="Reason / remark...">${remark.text||''}</textarea>
+        <input type="date" id="remarkDate" class="input" value="${remark.nextDate||''}">
+        <button class="btn btn-secondary" style="width:100%" onclick="saveRemark('${emp.trackingId}')">💾 Save Remark</button>
+      </div>` : '';
+    box.innerHTML = `<div class="result-card">
+      <div class="result-top">
+        <div>
+          <h3>${emp.agentName}</h3>
+          <span class="badge ${badgeClass(emp.currentStatus)}">${emp.currentStatus}</span>
+        </div>
+        <div class="tid">${emp.trackingId}</div>
+      </div>
+      <div class="eta-badge">📅 Expected: <b>${emp.cpdDate || 'N/A'}</b></div>
+      ${slaHtml}
+      <div class="route-track">
+        <div class="route-line"><div class="route-fill" style="width:${pct}%"></div><div class="route-van" style="left:${pct}%">📦</div></div>
+        <div class="route-stops"><span>OFD</span><span>Undelivered</span><span>Delivered</span></div>
+      </div>
+      <div class="timeline">${renderTimeline(stageIdx)}</div>
+      <div class="result-grid">
+        <div><span>Order Id</span><b>${emp.orderId}</b></div>
+        <div><span>Attempts</span><b class="${getAttemptClass(emp.currentStatus, emp.attempts)}">${emp.attempts}</b></div>
+        <div><span>CX No</span><b><a href="tel:${emp.cxNo}">📞 ${emp.cxNo}</a></b></div>
+        <div><span>Pincode</span><b>${emp.pincode||'N/A'}</b></div>
+        <div><span>Profile ID</span><b>${emp.profileId||'N/A'}</b></div>
+        <div class="full"><span>Item Description</span><b>${emp.itemDesc}</b></div>
+      </div>
+      <div class="product-preview">
+        <div class="product-icon">${getProductIcon(emp.itemDesc)}</div>
+        <div class="product-name">${emp.itemDesc || 'No description available'}</div>
+      </div>
+      ${remarkHtml}
+    </div>`;
+  } else {
+    box.innerHTML = `<div class="result-card" style="text-align:center"><span style="color:var(--danger);font-weight:700">No record found for this ID.</span></div>`;
+    document.querySelector('.pin-area').classList.add('shake'); setTimeout(()=>document.querySelector('.pin-area').classList.remove('shake'),400);
+  }
+}
+function searchByAgent(){
+  const q = document.getElementById('agentSearch').value.trim().toLowerCase();
+  const box = document.getElementById('agentResults');
+  if(!q){ box.innerHTML=''; return; }
+  const matches = employees.filter(e=>String(e.agentName||'').toLowerCase().includes(q));
+  if(!matches.length){ box.innerHTML = '<p class="sub">No shipments found for this agent.</p>'; return; }
+  box.innerHTML = matches.map((e,i)=>`
+    <div class="emp-item" style="animation-delay:${i*0.04}s">
+      <h3>${e.agentName}</h3>
+      <p>Tracking ID: ${e.trackingId}</p>
+      <p>Status: ${e.currentStatus}</p>
+      <p>Item: ${e.itemDesc}</p>
+    </div>`).join('');
+}
+let scanStream = null;
+async function openScanner(){
+  const overlay = document.getElementById('scanOverlay');
+  const msg = document.getElementById('scanMsg');
+  overlay.classList.remove('hidden');
+  if(!('BarcodeDetector' in window)){
+    msg.textContent = 'Scanner not supported on this browser — please type the digits manually.';
+    return;
+  }
+  msg.textContent = 'Point camera at the barcode';
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const video = document.getElementById('scanVideo');
+    video.srcObject = scanStream;
+    const detector = new BarcodeDetector();
+    const scanLoop = async ()=>{
+      if(!scanStream) return;
+      try{
+        const codes = await detector.detect(video);
+        if(codes.length){
+          const digits = String(codes[0].rawValue).replace(/\D/g,'').slice(-4);
+          if(digits.length===4){
+            pins.forEach((p,i)=>p.value=digits[i]);
+            closeScanner();
+            checkEmp();
+            return;
+          }
+        }
+      }catch(e){}
+      requestAnimationFrame(scanLoop);
+    };
+    scanLoop();
+  }catch(err){
+    msg.textContent = 'Camera access denied or unavailable.';
+  }
+}
+function closeScanner(){
+  document.getElementById('scanOverlay').classList.add('hidden');
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; }
+}
+function renderOverview(){
+  const box = document.getElementById('overviewStats');
+  if(!box) return;
+  let ofd=0, und=0, del=0;
+  employees.forEach(e=>{ const s=getStage(e.currentStatus); if(s===0) ofd++; else if(s===1) und++; else del++; });
+  box.innerHTML = `
+    <div class="ov-pill ov-ofd"><b>${ofd}</b><span>OFD</span></div>
+    <div class="ov-pill ov-und"><b>${und}</b><span>Undelivered</span></div>
+    <div class="ov-pill ov-del"><b>${del}</b><span>Delivered</span></div>`;
+}
+const ADMIN_HASH = 'd2b2ab03a4756c8b15ddbd9d02bd59925782d0bcbda20fd2b9b356e150e06911';
+async function sha256Hex(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function doAdminLogin(){
+  let pass = document.getElementById('adminPass').value;
+  const hash = await sha256Hex(pass);
+  if(hash === ADMIN_HASH){ adminLogged = true; document.getElementById('loginMsg').textContent=''; showTab('admin'); }
+  else { document.getElementById('loginMsg').textContent='Wrong PIN'; document.getElementById('adminLogin').classList.add('shake'); setTimeout(()=>document.getElementById('adminLogin').classList.remove('shake'),400); }
+}
+function logout(){ adminLogged=false; document.getElementById('adminPass').value=''; showTab('admin'); }
+function toggleForm(){ document.getElementById('addForm').classList.toggle('collapsed'); }
+function renderList(){
+  document.getElementById('totalCount').textContent = employees.length;
+  const q = (document.getElementById('searchBox').value||'').toLowerCase();
+  const filtered = employees.filter(e => FIELDS.some(f=>String(e[f]||'').toLowerCase().includes(q)));
+  document.getElementById('empList').innerHTML = filtered.map((e,i)=>`
+    <div class="emp-item" style="animation-delay:${i*0.04}s">
+      <h3>${e.agentName}</h3>
+      <p>Tracking ID: ${e.trackingId}</p>
+      <p>Order Id: ${e.orderId}</p>
+      <p>CPD Date: ${e.cpdDate}</p>
+      <p>Attempts: ${e.attempts}</p>
+      <p>Current Status: ${e.currentStatus}</p>
+      <p>CX No: ${e.cxNo}</p>
+      <p>Pincode: ${e.pincode||''}</p>
+      <p>Profile ID: ${e.profileId||''}</p>
+      <p>Item Description: ${e.itemDesc}</p>
+    </div>`).join('') || '<p class="sub">No matching records.</p>';
+}
+function addEmp(){
+  const id = document.getElementById('fId').value.trim();
+  if(!id) return;
+  employees.push({
+    trackingId:id,
+    agentName:document.getElementById('fName').value,
+    orderId:document.getElementById('fOrder').value,
+    cpdDate:document.getElementById('fCpd').value,
+    attempts:document.getElementById('fAttempts').value,
+    currentStatus:document.getElementById('fStatus').value,
+    cxNo:document.getElementById('fCx').value,
+    pincode:document.getElementById('fPincode').value,
+    profileId:document.getElementById('fProfileId').value,
+    itemDesc:document.getElementById('fDesc').value
+  });
+  saveData(); renderList();
+  ['fId','fName','fOrder','fCpd','fAttempts','fStatus','fCx','fPincode','fProfileId','fDesc'].forEach(id=>document.getElementById(id).value='');
+}
+function exportCSV(){
+  const header = 'Tracking ID,Agent Name,Order Id,CPD Date,Attempts,Current Status,CX No,Item Description,Pincode,Profile ID';
+  const csv = header + '\n' + employees.map(e=>FIELDS.map(f=>`"${String(e[f]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download='employees.csv'; a.click();
+}
+function parseCSVLine(line){
+  const out = []; let cur = ''; let inQ = false;
+  for(let i=0;i<line.length;i++){
+    const ch = line[i];
+    if(inQ){
+      if(ch === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else { inQ = false; } }
+      else cur += ch;
+    } else {
+      if(ch === '"') inQ = true;
+      else if(ch === ',') { out.push(cur); cur=''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out.map(s=>s.trim());
+}
+function parseCSVText(text){
+  const lines = text.split('\n').map(l=>l.replace(/\r$/,'')).filter(l=>l.trim());
+  const rows = [];
+  lines.forEach((line,idx)=>{
+    if(idx===0 && line.toLowerCase().includes('tracking')) return;
+    const p = parseCSVLine(line);
+    if(p.length>=8) rows.push({trackingId:p[0],agentName:p[1],orderId:p[2],cpdDate:p[3],attempts:p[4],currentStatus:p[5],cxNo:p[6],itemDesc:p[7]||'',pincode:p[8]||'',profileId:p[9]||''});
+  });
+  return rows;
+}
+function importCSV(event){
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    employees = employees.concat(parseCSVText(e.target.result));
+    saveData(); renderList();
+  };
+  reader.readAsText(file);
+}
+const ROAST_LINES = [
+  n => `Ye kya gunda banega re ${n}?`,
+  n => `Aaj pura performance ${n} akele leke dubega, tere mein dum nahi hai kya?`,
+  n => `${n} bhai, itna OFD dekh ke customer bhi thak gaya!`,
+  n => `Arey ${n}, speed badha de warna hub incharge ki daant padegi!`,
+  n => `${n} ka OFD count dekh ke lagta hai chhutti pe tha kya?`,
+  n => `Sabse zyada pending ${n} ke naam — record banane ka shauk hai kya?`,
+  n => `${n}, delivery kam aur bahane zyada ho rahe hain lagta hai!`
+];
+function getTopOFDAgents(limit){
+  const counts = {};
+  employees.forEach(e=>{
+    if(getStage(e.currentStatus) === 0){
+      const name = e.agentName || 'Unknown';
+      counts[name] = (counts[name]||0) + 1;
+    }
+  });
+  return Object.entries(counts).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0, limit||3);
+}
+let roastIndex = 0;
+function updateAlertBanner(){
+  const banner = document.getElementById('alertBanner');
+  if(!banner) return;
+  const tops = getTopOFDAgents(3);
+  if(!tops.length){ banner.classList.add('hidden'); return; }
+  banner.classList.remove('hidden');
+  const i = roastIndex % tops.length;
+  const current = tops[i];
+  roastIndex++;
+  const line = ROAST_LINES[Math.floor(Math.random()*ROAST_LINES.length)](current.name);
+  banner.querySelector('.alert-text').textContent = `#${i+1} — ${line} (${current.count} OFD pending)`;
+}
+const PRAISE_LINES = [
+  n => `${n} aaj top pe hai — delivery machine ban gaya hai!`,
+  n => `Shabaash ${n}! Itne deliveries, poora hub proud hai.`,
+  n => `${n} ka kaam dekh ke lagta hai star performer yehi hai.`,
+  n => `${n}, aaj ka MVP tum hi ho!`
+];
+function getTopPerformers(limit){
+  const counts = {};
+  employees.forEach(e=>{
+    if(getStage(e.currentStatus) === 2){
+      const name = e.agentName || 'Unknown';
+      counts[name] = (counts[name]||0) + 1;
+    }
+  });
+  return Object.entries(counts).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0, limit||3);
+}
+let praiseIndex = 0;
+function updatePraiseBanner(){
+  const banner = document.getElementById('praiseBanner');
+  if(!banner) return;
+  const tops = getTopPerformers(3);
+  if(!tops.length){ banner.classList.add('hidden'); return; }
+  banner.classList.remove('hidden');
+  const i = praiseIndex % tops.length;
+  const current = tops[i];
+  praiseIndex++;
+  const line = PRAISE_LINES[Math.floor(Math.random()*PRAISE_LINES.length)](current.name);
+  banner.querySelector('.alert-text').textContent = `#${i+1} — ${line} (${current.count} Delivered)`;
+}
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZT1jNBP9wnkXuuaSmNQHdJXtBz_aY4sOXhEaOXz0UFnMU4xws6rwKrIQe2nmv141hBgY4ZqPj9W79/pub?gid=0&single=true&output=csv';
+function setSyncStatus(ok){
+  const dot = document.getElementById('syncDot');
+  if(!dot) return;
+  dot.style.background = ok ? 'var(--cyan)' : 'var(--muted)';
+  dot.title = ok ? 'Live data from sheet' : 'Showing saved data on this device';
+}
+async function autoLoadFromSheet(){
+  try{
+    const res = await fetch(SHEET_CSV_URL, {cache:'no-store'});
+    if(!res.ok) throw new Error('bad response');
+    const text = await res.text();
+    const rows = parseCSVText(text);
+    if(rows.length){
+      employees = rows;
+      saveData();
+      if(document.getElementById('adminPanel').classList.contains('active')) renderList();
+      setSyncStatus(true);
+    } else { setSyncStatus(false); }
+  }catch(err){ setSyncStatus(false); }
+}
+
+async function loadVisitCount(){
+  const el = document.getElementById('visitCount');
+  if(!el) return;
+  try{
+    const res = await fetch('https://countapi.mileshilliard.com/api/v1/hit/flip-buddy-janki-visits-v1', {cache:'no-store'});
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    el.textContent = data.value;
+  }catch(err){ el.textContent = '—'; }
+}
+function updateOnlineStatus(){
+  const el = document.getElementById('onlineStatus');
+  if(!el) return;
+  el.innerHTML = navigator.onLine ? '🟢 Online' : '🔴 Offline';
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+
+window.addEventListener('load', ()=>{
+  const starBox = document.getElementById('stars');
+  for(let i=0;i<22;i++){
+    const s = document.createElement('span');
+    s.className = 'star';
+    const left = Math.random()*100, size = 1+Math.random()*2.4, dur = 5+Math.random()*9, delay = Math.random()*10;
+    s.style.cssText = `left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s`;
+    starBox.appendChild(s);
+  }
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hidden');
+    document.getElementById('app').classList.add('show');
+  }, 5000);
+  autoLoadFromSheet();
+  setInterval(autoLoadFromSheet, 60000);
+  renderOverview();
+  updateAlertBanner();
+  updatePraiseBanner();
+  setInterval(()=>{ renderOverview(); updateAlertBanner(); updatePraiseBanner(); }, 6000);
+  loadVisitCount();
+  updateOnlineStatus();
+});
+</script>
 </body>
 </html>
