@@ -6,10 +6,10 @@
 <title>FLIP-BUDDY</title>
 <meta name="claude:search" content="FLIP-BUDDY — a Midnight/Purple/Electric-Blue/Cyan glassmorphism delivery tracking dashboard for Flipkart hub staff, developed by Janki. Tap-to-call, barcode scanning, agent search, live OFD/Undelivered/Delivered overview, a top-3 shame alert and a top-3 praise banner, per-shipment remarks, and offline PWA support, on top of animated blobs/stars background, glass cards, and a 5-second splash. Employees enter the last 4 digits of a tracking ID to see a progress timeline and route bar; an admin panel (PIN protected) manages the full shipment list with CSV import/export and live Google Sheet auto-sync.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5B10E8">
+<meta name="theme-color" content="#E6E2DA">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&family=Abril+Fatface&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#090D35; --bg2:#0d1150; --purple:#5B10E8; --blue:#0A84FF; --cyan:#19F0FF;
@@ -178,6 +178,130 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
 .scan-overlay{position:fixed;inset:0;z-index:50;background:rgba(5,6,25,.92);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 .scan-box{width:min(92vw,420px);background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px}
 #scanVideo{width:100%;border-radius:14px;background:#000;margin-bottom:10px;max-height:50vh;object-fit:cover;display:block}
+
+/* ---------- agent-wise report ---------- */
+.overview-stats .ov-pill{cursor:pointer}
+.seg button{font-size:12px;padding:9px 2px}
+.ag{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.ag-head{padding:12px 14px;cursor:pointer}
+.ag-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.ag-name{color:var(--cyan);font-weight:700;font-size:15px}
+.ag-pct{font-size:11px;color:var(--muted);white-space:nowrap}
+.ag-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--border);margin-bottom:8px}
+.ag-bar i{display:block;height:100%}
+.ag-chips{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.ag-chips b{font-size:14px;margin-left:2px}
+.ag-list{border-top:1px solid var(--border);padding:4px 14px 6px}
+.ag-ship{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;font-size:13px;border-bottom:1px dashed var(--border)}
+.ag-ship:last-child{border-bottom:none}
+.ag-ship span{cursor:pointer;flex:1}
+.ag-ship small{color:var(--muted);margin-left:6px}
+.ag-ship em{color:var(--danger);font-style:normal;font-size:11px;margin-left:6px}
+.ag-ship a{text-decoration:none;font-size:18px;padding:2px 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.d0{background:var(--warn)}.d1{background:var(--danger)}.d2{background:var(--ok)}
+.hub-bar{margin:-4px 0 16px}
+.hub-bar .ag-bar{height:8px;margin-bottom:6px}
+.hub-bar p{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.board-tools{display:flex;gap:8px;margin-bottom:10px}
+.board-tools .input{margin-bottom:0}
+.board-tools select.input{flex:0 0 42%}
+.risk{color:var(--danger)}
+.ag-act{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 4px}
+.ag-act a{text-decoration:none}
+.ag-act .btn{padding:7px 14px;font-size:12px}
+#syncPill{cursor:pointer}
+.up{color:var(--ok)}.down{color:var(--danger)}
+.reason-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.reason-bar:empty{display:none}
+.reason-bar button{padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.reason-bar button.on{border-color:var(--danger);color:var(--danger)}
+
+/* ---------- cargo deck theme: porcelain, ink slabs, 3d columns ---------- */
+:root{--bg:#E6E2DA;--bg2:#E6E2DA;--purple:#262B37;--blue:#14171E;--cyan:#8A5700;--text:#15181F;--muted:#565B66;--card:#F3F0EA;--border:rgba(60,50,30,.2);--ok:#17744B;--warn:#8A5700;--danger:#B42318;color-scheme:light}
+body,button,input,textarea,select{font-family:'Instrument Sans',system-ui,sans-serif}
+h1,h2,h3,.brand,.sp-title,.sp-credit{font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif}
+#blobs,#stars,#topTabs{display:none}
+#app{padding-bottom:110px}
+#splash{background:#E6E2DA}
+.sp-title{background:none;color:#15181F;filter:none;text-shadow:0 1px 0 #3A4150,0 2px 0 #3A4150,0 3px 0 #262B37,0 4px 0 #1B1F28,0 5px 0 #14171E,0 16px 18px rgba(60,50,30,.5)}
+.sp-credit{background:linear-gradient(100deg,#14171E,#8A5700,#14171E);background-size:280% auto;-webkit-background-clip:text;background-clip:text;color:transparent}
+header{background:linear-gradient(#2B303C,#14171E);border:0;border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 3px 0 #07090C,0 18px 24px -14px rgba(15,18,25,.7)}
+.stat-pill{background:linear-gradient(#FBF9F6,#E6E1D8);border:0;color:var(--text);box-shadow:0 1px 0 #fff inset,0 2px 0 #CFC9BE,0 8px 12px -6px rgba(60,50,30,.4)}
+.tabs{background:#D9D4CA;border:0;box-shadow:inset 0 2px 5px rgba(60,50,30,.35),0 1px 0 #fff}
+.tabs button{color:#3E434E}
+.tabs button.active,#tabAdmin.active{color:#F4F1EC;background:linear-gradient(#3A4150,#1B1F28);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 3px 0 #0B0D12,0 8px 10px -4px rgba(0,0,0,.5);transform:translateY(-2px)}
+.card{background:linear-gradient(165deg,#FCFAF7,#E3DED5);border:0;border-radius:24px;box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 18px 22px -14px rgba(60,50,30,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+.card::before,.card::after,.result-card::before,.result-card::after{background:none}
+.card::before,.result-card::before,.ag::before{content:"";position:absolute;top:0;left:0;width:55%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);will-change:transform;transform:translateX(-160%) skewX(-20deg);animation:sheenLight 8s ease-in-out infinite;pointer-events:none}
+@keyframes sheenLight{0%,15%{transform:translateX(-160%) skewX(-20deg)}70%,100%{transform:translateX(260%) skewX(-20deg)}}
+.ag{position:relative;overflow:hidden;animation:itemIn .4s ease}
+.ag-list{animation:agListIn .35s ease}
+@keyframes agListIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.result-card{background:#EDE9E3;border:0;backdrop-filter:none;box-shadow:inset 0 2px 6px rgba(60,50,30,.25),0 1px 0 #fff}
+.input,.pin{background:#EEEAE3;color:var(--text);border:0;box-shadow:inset 0 2px 5px rgba(60,50,30,.3),0 1px 0 #fff}
+.input:focus,.pin:focus{box-shadow:inset 0 2px 5px rgba(60,50,30,.3),0 0 0 3px #F2A41F;transform:translateY(-1px);transition:box-shadow .25s ease,transform .25s ease}
+.btn{border:0}
+.btn-primary{background:linear-gradient(#F6B73E,#E39512);color:#15181F;animation:warmGlow 2.6s ease-in-out infinite;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 #9A5F08,0 10px 14px -8px rgba(138,87,0,.7)}
+@keyframes warmGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.07)}}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-secondary{background:linear-gradient(#FBF9F6,#E6E1D8);color:var(--text);box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 10px 14px -8px rgba(60,50,30,.5)}
+.btn-secondary:hover{background:linear-gradient(#fff,#EDE8DF)}
+.btn:active,.btn-primary:active,.btn-secondary:active{box-shadow:0 1px 0 rgba(0,0,0,.1) inset;transform:translateY(3px)}
+.badge.ok{background:rgba(47,182,124,.16)}
+.badge.warn{background:rgba(242,164,31,.2)}
+.eta-badge,.product-preview{background:rgba(60,50,30,.06)}
+.sla-alert{background:rgba(229,72,77,.1)}
+.remark-box{background:rgba(242,164,31,.12)}
+.emp-item{background:#F4F1EB;border:0;box-shadow:0 1px 0 #fff inset,0 2px 0 #CFC9BE}
+.tl-step.done .tl-dot,.tl-step.current .tl-dot{background:#F2A41F;border-color:#9A5F08}
+code{background:rgba(60,50,30,.08)}
+.scan-box{background:#F3F0EA}
+.reason-bar button{background:#F4F1EB}
+.d0{background:#F2A41F}.d1{background:#E5484D}.d2{background:#2FB67C}
+/* hero slab with extruded columns */
+.hub{position:relative;display:flex;justify-content:space-between;align-items:flex-end;box-sizing:border-box;height:226px;margin-bottom:14px;padding:22px 22px 34px 20px;border-radius:26px;overflow:hidden;background:linear-gradient(170deg,#262B37,#12151B 70%);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 3px 0 #07090C,0 26px 34px -16px rgba(15,18,25,.7);color:#EEEAE3}
+.hub .floor{position:absolute;left:-15%;right:-15%;bottom:-46px;height:170px;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:26px 26px;transform:perspective(240px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+.hub .hl,.hub .bars{position:relative;z-index:1}
+.hub .hl{align-self:flex-start;min-width:0}
+.hub .hl p{margin:0}
+.hub .lbl{font-size:13px;color:#C9C4BA}
+.hub .hl .big{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:62px;line-height:1;letter-spacing:-2px;margin:6px 0 8px}
+.hub .tr{font-size:13px;font-weight:600;color:#C9C4BA}
+.hub .up{color:#5BDCA6}.hub .down{color:#FF9A9D}
+.hub .hl .rk{margin-top:14px;font-size:13px;font-weight:600;color:#FF9A9D;display:flex;align-items:center;gap:7px}
+.hub .hl .rk.ok{color:#C9C4BA}
+.rk i,.rkd i{width:8px;height:8px;background:#E5484D;transform:rotate(45deg)}
+.hub .bars{display:flex;align-items:flex-end;gap:8px}
+button.st{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.st{display:flex;flex-direction:column;align-items:center}
+.st b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:20px;font-weight:800;margin-bottom:16px;line-height:1}
+.st span{font-size:11px;color:#D8D3C9;margin-top:10px;font-weight:600;white-space:nowrap}
+.col{position:relative;width:34px;box-shadow:0 12px 16px -6px rgba(0,0,0,.6);transform-origin:bottom;animation:colGrow .5s cubic-bezier(.2,.9,.25,1) both;transition:height .5s cubic-bezier(.2,.9,.25,1)}
+@keyframes colGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.col::before{content:"";position:absolute;top:0;left:100%;width:12px;height:100%;background:inherit;filter:brightness(.6);transform-origin:0 0;transform:skewY(-45deg)}
+.col::after{content:"";position:absolute;left:0;bottom:100%;width:100%;height:12px;background:inherit;filter:brightness(1.22);transform-origin:0 100%;transform:skewX(-45deg)}
+/* agent cards */
+.ag{background:linear-gradient(165deg,#FCFAF7,#E3DED5);border:0;border-radius:22px;box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 18px 22px -14px rgba(60,50,30,.5)}
+.ag-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:104px;box-sizing:border-box;padding:12px 14px 10px 16px}
+.ag-info{align-self:flex-start;min-width:0}
+.ag-info p{margin:0}
+.ag-info .ag-name{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:17px;font-weight:800;color:var(--text)}
+.ag-info .ag-pct{margin-top:5px;font-size:13px;font-weight:600;color:#3E434E}
+.ag-info .rkd{margin-top:8px;font-size:12px;font-weight:600;color:var(--danger);display:flex;align-items:center;gap:6px}
+.ag-info .rkd.ok{color:var(--muted)}
+.rkd i{width:7px;height:7px}
+.mini{display:flex;align-items:flex-end;gap:12px;padding-right:8px;flex:none}
+.mini .st b{font-size:14px;margin-bottom:10px;color:var(--text)}
+.mini .st span{color:#3E434E;margin-top:6px}
+.mini .col{width:20px;box-shadow:0 8px 10px -5px rgba(60,50,30,.55)}
+.mini .col::before{width:7px}
+.mini .col::after{height:7px}
+/* floating dock */
+.dock{position:fixed;z-index:20;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(358px,calc(100% - 32px));height:62px;border-radius:24px;display:flex;align-items:center;justify-content:space-around;background:linear-gradient(#2B303C,#14171E);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 3px 0 #07090C,0 20px 26px -12px rgba(15,18,25,.75)}
+.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:48px;border:0;border-radius:16px;background:transparent;color:#CFCAC0;font:600 11px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:.2s}
+.dock button.on{color:#15181F;background:linear-gradient(#F6B73E,#E39512);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 #9A5F08;transform:translateY(-3px)}
+.dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -214,6 +338,7 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
     <div class="stats-bar">
       <span class="stat-pill">👁️ <b id="visitCount">—</b> Visits</span>
       <span class="stat-pill" id="onlineStatus">🟢 Online</span>
+      <span class="stat-pill" id="syncPill" onclick="syncNow()" title="Tap to refresh">🔄 <b id="syncTime">—</b></span>
     </div>
 
     <div id="alertBanner" class="alert-banner hidden">
@@ -225,16 +350,17 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
       <span class="alert-text"></span>
     </div>
 
-    <div class="tabs">
+    <div class="tabs" id="topTabs">
       <button id="tabEmp" class="active" onclick="showTab('emp')">👤 Employee</button>
       <button id="tabAdmin" onclick="showTab('admin')">🔐 Admin Panel</button>
     </div>
 
     <section id="empSection" class="screen active">
+      <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
       <div class="card">
         <h2>Enter Last 4 Digits of Tracking ID</h2>
         <p class="sub">Demo: <code>1001</code> · <code>1002</code> · <code>1003</code></p>
-        <div id="overviewStats" class="overview-stats"></div>
+        
         <div class="pin-area">
           <input class="pin" maxlength="1" inputmode="numeric">
           <input class="pin" maxlength="1" inputmode="numeric">
@@ -251,6 +377,20 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
         <input type="text" id="agentSearch" class="input" placeholder="Agent name">
         <button class="btn btn-secondary" style="width:100%" onclick="searchByAgent()">🔍 Find Agent's Shipments</button>
         <div id="agentResults" style="margin-top:12px"></div>
+      </div>
+      <div class="card" id="agentBoard">
+        <h2>Agent-wise Report</h2>
+        <p class="sub" id="boardSub">Loading...</p>
+        <div class="tabs seg" id="agentSeg">
+          <button class="active" onclick="setAgentFilter(-1)">All</button>
+          <button onclick="setAgentFilter(0)">OFD</button>
+          <button onclick="setAgentFilter(1)">Undelivered</button>
+          <button onclick="setAgentFilter(2)">Delivered</button>
+        </div>
+        <div class="board-tools"><input type="search" id="boardSearch" class="input" placeholder="Agent, tracking ID, pincode" oninput="renderAgentBoard()"><select id="boardSort" class="input" onchange="renderAgentBoard()"><option value="auto">Auto sort</option><option value="risk">Most at risk</option><option value="low">Lowest delivery %</option><option value="high">Best delivery %</option><option value="name">A to Z</option></select></div>
+        <div id="reasonBar" class="reason-bar"></div>
+        <div id="agentBoardList"></div>
+        <div class="row" style="margin:0"><button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="shareReport(this)">📋 Share / Copy</button><button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="exportAgentCSV()">📥 Agent CSV</button></div>
       </div>
     </section>
 
@@ -291,6 +431,7 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
             <input id="fCx" class="input" placeholder="CX No">
             <input id="fPincode" class="input" placeholder="Pincode">
             <input id="fProfileId" class="input" placeholder="Profile ID">
+            <input id="fAgentNo" class="input" placeholder="Agent No (optional)">
             <input id="fDesc" class="input" placeholder="Item Description">
           </div>
           <button class="btn btn-primary" onclick="addEmp()">✅ Add Employee</button>
@@ -300,10 +441,16 @@ input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px}
       </div>
     </section>
   </div>
+  <nav class="dock" aria-label="Main">
+    <button type="button" class="on" data-k="track" onclick="dockGo('track')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"></path><path d="M3 7.5 12 12l9-4.5M12 12v9"></path></svg>Track</button>
+    <button type="button" data-k="agents" onclick="dockGo('agents')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M17 14.5c2.4 0 4 1.7 4 4"></path></svg>Agents</button>
+    <button type="button" data-k="scan" onclick="dockGo('scan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"></path></svg>Scan</button>
+    <button type="button" data-k="admin" onclick="dockGo('admin')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Admin</button>
+  </nav>
 </div>
 
 <script>
-const FIELDS = ['trackingId','agentName','orderId','cpdDate','attempts','currentStatus','cxNo','itemDesc','pincode','profileId'];
+const FIELDS = ['trackingId','agentName','orderId','cpdDate','attempts','currentStatus','cxNo','itemDesc','pincode','profileId','agentNo'];
 let defaultData = [
   { trackingId:'TRK1001', agentName:'Rahul Sharma', orderId:'ORD-2024-001', cpdDate:'2024-01-15', attempts:1, currentStatus:'Active', cxNo:'9876543210', itemDesc:'iPhone 15 Pro - 256GB', pincode:'110001', profileId:'PRF1001' },
   { trackingId:'TRK1002', agentName:'Priya Patel', orderId:'ORD-2024-002', cpdDate:'2024-01-20', attempts:2, currentStatus:'Active', cxNo:'9876543211', itemDesc:'MacBook Air M2 - 512GB', pincode:'226001', profileId:'PRF1002' },
@@ -329,6 +476,17 @@ function showTab(tab){
   document.getElementById('adminLogin').classList.toggle('active', tab==='admin' && !adminLogged);
   document.getElementById('adminPanel').classList.toggle('active', tab==='admin' && adminLogged);
   if(tab==='admin' && adminLogged) renderList();
+  const dk = tab==='admin' ? 'admin' : (dockKey==='admin' ? 'track' : dockKey);
+  document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on', b.dataset.k===dk));
+}
+let dockKey = 'track';
+function dockGo(k){
+  if(k==='scan'){ showTab('emp'); openScanner(); return; }
+  dockKey = k;
+  if(k==='admin'){ showTab('admin'); return; }
+  showTab('emp');
+  const el = k==='agents' ? document.getElementById('agentBoard') : document.querySelector('#empSection .card');
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
 const pins = document.querySelectorAll('.pin');
 pins.forEach((p,i)=>{
@@ -422,19 +580,19 @@ function checkEmp(){
     const remarkHtml = stageIdx===1 ? `
       <div class="remark-box">
         <p class="sub" style="margin:0 0 6px">📝 Remark / Next Attempt (saved on this device only)</p>
-        <textarea id="remarkText" class="input" rows="2" placeholder="Reason / remark...">${remark.text||''}</textarea>
-        <input type="date" id="remarkDate" class="input" value="${remark.nextDate||''}">
-        <button class="btn btn-secondary" style="width:100%" onclick="saveRemark('${emp.trackingId}')">💾 Save Remark</button>
+        <textarea id="remarkText" class="input" rows="2" placeholder="Reason / remark...">${esc(remark.text||'')}</textarea>
+        <input type="date" id="remarkDate" class="input" value="${esc(remark.nextDate||'')}">
+        <button class="btn btn-secondary" style="width:100%" data-t="${esc(emp.trackingId)}" onclick="saveRemark(this.dataset.t)">💾 Save Remark</button>
       </div>` : '';
     box.innerHTML = `<div class="result-card">
       <div class="result-top">
         <div>
-          <h3>${emp.agentName}</h3>
-          <span class="badge ${badgeClass(emp.currentStatus)}">${emp.currentStatus}</span>
+          <h3>${esc(emp.agentName)}</h3>
+          <span class="badge ${badgeClass(emp.currentStatus)}">${esc(emp.currentStatus)}</span>
         </div>
-        <div class="tid">${emp.trackingId}</div>
+        <div class="tid">${esc(emp.trackingId)}</div>
       </div>
-      <div class="eta-badge">📅 Expected: <b>${emp.cpdDate || 'N/A'}</b></div>
+      <div class="eta-badge">📅 Expected: <b>${esc(emp.cpdDate || 'N/A')}</b></div>
       ${slaHtml}
       <div class="route-track">
         <div class="route-line"><div class="route-fill" style="width:${pct}%"></div><div class="route-van" style="left:${pct}%">📦</div></div>
@@ -442,16 +600,16 @@ function checkEmp(){
       </div>
       <div class="timeline">${renderTimeline(stageIdx)}</div>
       <div class="result-grid">
-        <div><span>Order Id</span><b>${emp.orderId}</b></div>
-        <div><span>Attempts</span><b class="${getAttemptClass(emp.currentStatus, emp.attempts)}">${emp.attempts}</b></div>
-        <div><span>CX No</span><b><a href="tel:${emp.cxNo}">📞 ${emp.cxNo}</a></b></div>
-        <div><span>Pincode</span><b>${emp.pincode||'N/A'}</b></div>
-        <div><span>Profile ID</span><b>${emp.profileId||'N/A'}</b></div>
-        <div class="full"><span>Item Description</span><b>${emp.itemDesc}</b></div>
+        <div><span>Order Id</span><b>${esc(emp.orderId)}</b></div>
+        <div><span>Attempts</span><b class="${getAttemptClass(emp.currentStatus, emp.attempts)}">${esc(emp.attempts)}</b></div>
+        <div><span>CX No</span><b><a href="tel:${esc(emp.cxNo)}">📞 ${esc(emp.cxNo)}</a></b></div>
+        <div><span>Pincode</span><b>${esc(emp.pincode||'N/A')}</b></div>
+        <div><span>Profile ID</span><b>${esc(emp.profileId||'N/A')}</b></div>
+        <div class="full"><span>Item Description</span><b>${esc(emp.itemDesc)}</b></div>
       </div>
       <div class="product-preview">
         <div class="product-icon">${getProductIcon(emp.itemDesc)}</div>
-        <div class="product-name">${emp.itemDesc || 'No description available'}</div>
+        <div class="product-name">${esc(emp.itemDesc || 'No description available')}</div>
       </div>
       ${remarkHtml}
     </div>`;
@@ -468,10 +626,10 @@ function searchByAgent(){
   if(!matches.length){ box.innerHTML = '<p class="sub">No shipments found for this agent.</p>'; return; }
   box.innerHTML = matches.map((e,i)=>`
     <div class="emp-item" style="animation-delay:${i*0.04}s">
-      <h3>${e.agentName}</h3>
-      <p>Tracking ID: ${e.trackingId}</p>
-      <p>Status: ${e.currentStatus}</p>
-      <p>Item: ${e.itemDesc}</p>
+      <h3>${esc(e.agentName)}</h3>
+      <p>Tracking ID: ${esc(e.trackingId)}</p>
+      <p>Status: ${esc(e.currentStatus)}</p>
+      <p>Item: ${esc(e.itemDesc)}</p>
     </div>`).join('');
 }
 let scanStream = null;
@@ -519,21 +677,199 @@ function renderOverview(){
   if(!box) return;
   let ofd=0, und=0, del=0;
   employees.forEach(e=>{ const s=getStage(e.currentStatus); if(s===0) ofd++; else if(s===1) und++; else del++; });
-  box.innerHTML = `
-    <div class="ov-pill ov-ofd"><b>${ofd}</b><span>OFD</span></div>
-    <div class="ov-pill ov-und"><b>${und}</b><span>Undelivered</span></div>
-    <div class="ov-pill ov-del"><b>${del}</b><span>Delivered</span></div>`;
+  const mx = Math.max(ofd, und, del, 1);
+  const h = [[ofd,'OFD'],[und,'Undelivered'],[del,'Delivered']].map(([n,l],s)=>`<button type="button" class="st" onclick="setAgentFilter(${s},1)"><b>${n}</b><div class="col" style="height:${Math.max(6, Math.round(n/mx*98))}px;background:${COL[s]};animation-delay:${s*0.08}s"></div><span>${l}</span></button>`).join('');
+  if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+  renderHubBar(); renderSyncTime();
+  renderAgentBoard();
 }
+// ---------- agent-wise report ----------
+const COL = ['#F2A41F','#E5484D','#2FB67C'];
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let agentFilter = -1, openAgent = null, boardView = [], lastBoardHtml = '', lastSync = 0, reasonFilter = '';
+function agentStats(){
+  // group shipments by agent (trimmed, case-insensitive) and count each stage
+  const m = {};
+  employees.forEach(e=>{
+    const name = String(e.agentName||'').trim().replace(/\s+/g,' ') || 'Unknown';
+    const k = name.toLowerCase();
+    const a = m[k] || (m[k] = {name, c:[0,0,0], risk:0, phone:'', list:[]});
+    const s = getStage(e.currentStatus);
+    if(!a.phone && e.agentNo) a.phone = String(e.agentNo).replace(/[^\d+]/g,''); const risk = s<2 && getAttemptClass(e.currentStatus, e.attempts)==='attempt-red'; a.c[s]++; if(risk) a.risk++; a.list.push({e, s, risk, code: s===1 ? reasonCode(e.currentStatus) : ''});
+  });
+  return Object.values(m);
+}
+function setAgentFilter(s, jump){
+  agentFilter = s; openAgent = null; reasonFilter = '';
+  document.querySelectorAll('#agentSeg button').forEach((b,i)=>b.classList.toggle('active', i===s+1));
+  renderAgentBoard();
+  if(jump) document.getElementById('agentBoard').scrollIntoView({behavior:'smooth'});
+}
+function toggleAgent(i){
+  const k = boardView[i] && boardView[i].name.toLowerCase();
+  openAgent = (openAgent===k) ? null : k;
+  renderAgentBoard();
+}
+function openShip(t){
+  // fill the last 4 digits and show the full result card
+  const d = String(t).slice(-4);
+  pins.forEach((p,i)=>{ p.value = d[i]||''; });
+  checkEmp();
+  document.getElementById('empResult').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function renderAgentBoard(){
+  const box = document.getElementById('agentBoardList');
+  if(!box) return;
+  const f = agentFilter, sort = document.getElementById('boardSort').value;
+  const q = (document.getElementById('boardSearch').value||'').trim().toLowerCase();
+  const hit = x => [x.e.trackingId, x.e.orderId, x.e.pincode, x.e.cxNo].some(v=>String(v||'').toLowerCase().includes(q));
+  const all = agentStats(), prev = prevSnap();
+  const mxc = Math.max(1, ...all.map(a=>Math.max(...a.c)));
+  const pend = a => a.c[0]+a.c[1], rate = a => a.c[2]/(pend(a)+a.c[2]);
+  const cmp = {
+    auto: (a,b)=> f<0 ? pend(b)-pend(a) : b.c[f]-a.c[f],
+    risk: (a,b)=> (b.risk-a.risk) || (pend(b)-pend(a)),
+    low:  (a,b)=> rate(a)-rate(b),
+    high: (a,b)=> rate(b)-rate(a),
+    name: ()=>0
+  }[sort];
+  // an agent shows if the name matches, or if one of their shipments matches the search
+  boardView = all.filter(a=>{
+    const byName = !q || a.name.toLowerCase().includes(q);
+    a.ships = a.list.filter(x=>(f<0 || x.s===f) && (!reasonFilter || x.code===reasonFilter) && (byName || hit(x)));
+    a.auto = !byName;
+    return a.ships.length > 0;
+  }).sort((a,b)=>cmp(a,b) || a.name.localeCompare(b.name));
+  const rb = document.getElementById('reasonBar');
+  if(rb){
+    const rc = {};
+    if(f===1) all.forEach(a=>a.list.forEach(x=>{ if(x.s===1) rc[x.code] = (rc[x.code]||0) + 1; }));
+    const rh = Object.entries(rc).sort((x,y)=>y[1]-x[1]).map(([c,n])=>`<button class="${reasonFilter===c ? 'on' : ''}" onclick="setReason('${c}')">${c} ${n}</button>`).join('');
+    if(rb.dataset.h !== rh){ rb.dataset.h = rh; rb.innerHTML = rh; }
+  }
+  const tot = employees.length, dn = all.reduce((n,a)=>n+a.c[2],0);
+  document.getElementById('boardSub').textContent = `${all.length} agents, ${tot} shipments, ${tot ? Math.round(dn/tot*100) : 0}% delivered.`;
+  const html = boardView.map((a,i)=>{
+    const t = a.c[0]+a.c[1]+a.c[2], open = a.auto || openAgent===a.name.toLowerCase();
+    const w = n => (n/t*100).toFixed(1);
+    const ships = open ? a.ships.map(({e,s,risk})=>{
+      const d = getPendingDays(e.cpdDate);
+      const note = (risk ? '⚠ risk ' : '') + (s===1 && d>0 ? d+'d pending' : '');
+      return `<div class="ag-ship"><span data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><i class="dot d${s}"></i>${esc(e.trackingId)}<small>${esc(e.currentStatus)}</small>${note ? `<em>${note}</em>` : ''}</span>${e.cxNo ? `<a href="tel:${esc(e.cxNo)}">📞</a>` : ''}</div>`;
+    }).join('') : '';
+    const wa = a.phone ? `https://wa.me/${a.phone.replace(/\D/g,'').replace(/^(\d{10})$/,'91$1')}${pend(a) ? '?text='+encodeURIComponent(pendingText(a)) : ''}` : '';
+    const act = (pend(a) || a.phone) ? `<div class="ag-act">${pend(a) ? `<button class="btn btn-secondary" onclick="shareAgent(${i},this)">📤 Send pending list</button>` : ''}${a.phone ? `<a class="btn btn-secondary" href="tel:${esc(a.phone)}">📞 Call</a><a class="btn btn-secondary" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>` : '';
+    return `<div class="ag">
+      <div class="ag-head" onclick="toggleAgent(${i})">
+        <div class="ag-info">
+          <p class="ag-name">${esc(a.name)}</p>
+          <p class="ag-pct">${ratePct(a.c)}% delivered${trendTag(ratePct(a.c), agentPrev(prev, a))} ${open?'▴':'▾'}</p>
+          <p class="rkd${a.risk ? '' : ' ok'}">${a.risk ? '<i></i>'+a.risk+' at risk' : 'Nothing at risk'}</p>
+        </div>
+        <div class="mini">${[['OFD',0],['Und',1],['Del',2]].map(([l,k])=>`<div class="st"><b>${a.c[k]}</b><div class="col" style="height:${Math.max(6, Math.round(a.c[k]/mxc*36))}px;background:${COL[k]};animation-delay:${k*0.07}s"></div><span>${l}</span></div>`).join('')}</div>
+      </div>
+      ${open ? `<div class="ag-list">${act}${ships}</div>` : ''}
+    </div>`;
+  }).join('') || '<p class="sub">No agents found.</p>';
+  if(html !== lastBoardHtml){ box.innerHTML = html; lastBoardHtml = html; }
+}
+function sendText(txt, btn){
+  const flash = m => { const o = btn.textContent; btn.textContent = m; setTimeout(()=>{ btn.textContent = o; }, 1800); };
+  if(navigator.share){ navigator.share({text:txt}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>flash('✅ Copied')).catch(()=>flash('Copy failed')); }
+  else flash('Sharing not supported');
+}
+function shareReport(btn){
+  const L = agentStats().sort((a,b)=>(b.c[0]+b.c[1])-(a.c[0]+a.c[1]) || a.name.localeCompare(b.name));
+  const T = [0,0,0]; let R = 0;
+  L.forEach(a=>{ a.c.forEach((n,i)=>{ T[i]+=n; }); R += a.risk; });
+  sendText('FLIP-BUDDY Report, ' + new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) + '\n\n'
+    + L.map(a=>`${a.name}: OFD ${a.c[0]} | Undelivered ${a.c[1]} | Delivered ${a.c[2]}${a.risk ? ' | At risk '+a.risk : ''}`).join('\n')
+    + `\n\nTotal: OFD ${T[0]} | Undelivered ${T[1]} | Delivered ${T[2]}${R ? ' | At risk '+R : ''}`, btn);
+}
+function pendingText(a){
+  const P = a.list.filter(x=>x.s<2);
+  return `${a.name}, aapke ${P.length} shipments pending hain:\n` + P.map(({e,s,risk})=>{
+    const d = getPendingDays(e.cpdDate);
+    return `- ${e.trackingId} (${s===0 ? 'OFD' : 'Undelivered'}${s===1 && d>0 ? ', '+d+'d pending' : ''}${risk ? ', at risk' : ''})`;
+  }).join('\n') + '\nPlease update karo.';
+}
+function shareAgent(i, btn){ if(boardView[i]) sendText(pendingText(boardView[i]), btn); }
+function exportAgentCSV(){
+  const rows = agentStats().sort((a,b)=>(b.c[0]+b.c[1])-(a.c[0]+a.c[1]));
+  const csv = 'Agent Name,OFD,Undelivered,Delivered,Total,Delivery %,At Risk\n' + rows.map(a=>{
+    const t = a.c[0]+a.c[1]+a.c[2];
+    return [`"${a.name.replace(/"/g,'""')}"`, a.c[0], a.c[1], a.c[2], t, Math.round(a.c[2]/t*100), a.risk].join(',');
+  }).join('\n');
+  const l = document.createElement('a');
+  l.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  l.download = 'agent-report.csv'; l.click();
+}
+function renderHubBar(){
+  const box = document.getElementById('hubBar');
+  if(!box) return;
+  const c = [0,0,0];
+  employees.forEach(e=>{ c[getStage(e.currentStatus)]++; });
+  const p = prevSnap(), t = (c[0]+c[1]+c[2]) || 1, risk = agentStats().reduce((n,a)=>n+a.risk,0);
+  const tt = p ? trendTag(ratePct(c), ratePct(p.c)) : '';
+  const h = `<p class="lbl">Hub delivery rate</p><p class="big">${ratePct(c)}%</p><p class="tr">${p ? (tt || 'No change') + ' vs ' + new Date(p.k+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : 'No earlier day saved'}</p><p class="rk${risk ? '' : ' ok'}">${risk ? '<i></i>'+risk+' at risk' : 'Nothing at risk'}</p>`;
+  if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+}
+function renderSyncTime(){
+  const el = document.getElementById('syncTime');
+  if(el) el.textContent = lastSync ? new Date(lastSync).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : 'Saved data';
+}
+async function syncNow(){
+  const el = document.getElementById('syncTime');
+  if(el) el.textContent = 'Syncing...';
+  await autoLoadFromSheet();
+  renderSyncTime();
+}
+function reasonCode(status){
+  const raw = String(status||'').toUpperCase();
+  const c = raw.split(/[^A-Z0-9]+/).find(x=>['CNR','RFR','NCD','ICA','ORC'].includes(x));
+  return c || (raw.includes('DAMAGE') ? 'DAMAGE' : 'OTHER');
+}
+function setReason(c){ reasonFilter = (reasonFilter===c) ? '' : c; openAgent = null; renderAgentBoard(); }
+// day-wise snapshots, kept on this device only (last 14 days)
+const HIST_KEY = 'cwj_hist_v1';
+const dayKey = () => new Date().toLocaleDateString('en-CA');
+const ratePct = c => { const t = c[0]+c[1]+c[2]; return t ? Math.round(c[2]/t*100) : 0; };
+function loadHist(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||'{}'); }catch(e){ return {}; } }
+function saveSnapshot(){
+  if(!employees.length) return;
+  try{
+    const h = loadHist(), c = [0,0,0], a = {};
+    agentStats().forEach(x=>{ a[x.name.toLowerCase()] = x.c; x.c.forEach((n,i)=>{ c[i] += n; }); });
+    h[dayKey()] = {c, a};
+    Object.keys(h).sort().slice(0,-14).forEach(k=>{ delete h[k]; });
+    localStorage.setItem(HIST_KEY, JSON.stringify(h));
+  }catch(e){}
+}
+function prevSnap(){
+  const h = loadHist(), k = Object.keys(h).filter(d=>d<dayKey()).sort().pop();
+  return k ? {k, c:h[k].c, a:h[k].a} : null;
+}
+const agentPrev = (p, a) => (p && p.a[a.name.toLowerCase()]) ? ratePct(p.a[a.name.toLowerCase()]) : null;
+const trendTag = (now, before) => (before==null || now===before) ? '' : ` <span class="${now>before ? 'up' : 'down'}">${now>before ? '▲' : '▼'}${Math.abs(now-before)}</span>`;
 const ADMIN_HASH = 'd2b2ab03a4756c8b15ddbd9d02bd59925782d0bcbda20fd2b9b356e150e06911';
 async function sha256Hex(str){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+const ls = (k, v) => { try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} };
 async function doAdminLogin(){
-  let pass = document.getElementById('adminPass').value;
-  const hash = await sha256Hex(pass);
-  if(hash === ADMIN_HASH){ adminLogged = true; document.getElementById('loginMsg').textContent=''; showTab('admin'); }
-  else { document.getElementById('loginMsg').textContent='Wrong PIN'; document.getElementById('adminLogin').classList.add('shake'); setTimeout(()=>document.getElementById('adminLogin').classList.remove('shake'),400); }
+  const msg = document.getElementById('loginMsg');
+  const wait = Math.ceil(((+ls('cwj_lock') || 0) - Date.now()) / 1000);
+  if(wait > 0){ msg.textContent = `Too many wrong tries. Try again in ${wait}s`; return; }
+  const hash = await sha256Hex(document.getElementById('adminPass').value);
+  if(hash === ADMIN_HASH){ ls('cwj_fails', 0); adminLogged = true; msg.textContent = ''; showTab('admin'); return; }
+  const n = (+ls('cwj_fails') || 0) + 1;
+  ls('cwj_fails', n);
+  if(n >= 5){ ls('cwj_lock', Date.now() + 60000 * Math.min(n - 4, 30)); msg.textContent = 'Too many wrong tries. Locked for a while.'; }
+  else msg.textContent = `Wrong PIN (${5 - n} tries left)`;
+  const box = document.getElementById('adminLogin');
+  box.classList.add('shake'); setTimeout(()=>box.classList.remove('shake'), 400);
 }
 function logout(){ adminLogged=false; document.getElementById('adminPass').value=''; showTab('admin'); }
 function toggleForm(){ document.getElementById('addForm').classList.toggle('collapsed'); }
@@ -543,16 +879,17 @@ function renderList(){
   const filtered = employees.filter(e => FIELDS.some(f=>String(e[f]||'').toLowerCase().includes(q)));
   document.getElementById('empList').innerHTML = filtered.map((e,i)=>`
     <div class="emp-item" style="animation-delay:${i*0.04}s">
-      <h3>${e.agentName}</h3>
-      <p>Tracking ID: ${e.trackingId}</p>
-      <p>Order Id: ${e.orderId}</p>
-      <p>CPD Date: ${e.cpdDate}</p>
-      <p>Attempts: ${e.attempts}</p>
-      <p>Current Status: ${e.currentStatus}</p>
-      <p>CX No: ${e.cxNo}</p>
-      <p>Pincode: ${e.pincode||''}</p>
-      <p>Profile ID: ${e.profileId||''}</p>
-      <p>Item Description: ${e.itemDesc}</p>
+      <h3>${esc(e.agentName)}</h3>
+      <p>Tracking ID: ${esc(e.trackingId)}</p>
+      <p>Order Id: ${esc(e.orderId)}</p>
+      <p>CPD Date: ${esc(e.cpdDate)}</p>
+      <p>Attempts: ${esc(e.attempts)}</p>
+      <p>Current Status: ${esc(e.currentStatus)}</p>
+      <p>CX No: ${esc(e.cxNo)}</p>
+      <p>Pincode: ${esc(e.pincode||'')}</p>
+      <p>Profile ID: ${esc(e.profileId||'')}</p>
+      <p>Item Description: ${esc(e.itemDesc)}</p>
+      <p>Agent No: ${esc(e.agentNo||'')}</p>
     </div>`).join('') || '<p class="sub">No matching records.</p>';
 }
 function addEmp(){
@@ -568,13 +905,14 @@ function addEmp(){
     cxNo:document.getElementById('fCx').value,
     pincode:document.getElementById('fPincode').value,
     profileId:document.getElementById('fProfileId').value,
+    agentNo:document.getElementById('fAgentNo').value,
     itemDesc:document.getElementById('fDesc').value
   });
   saveData(); renderList();
-  ['fId','fName','fOrder','fCpd','fAttempts','fStatus','fCx','fPincode','fProfileId','fDesc'].forEach(id=>document.getElementById(id).value='');
+  ['fId','fName','fOrder','fCpd','fAttempts','fStatus','fCx','fPincode','fProfileId','fDesc','fAgentNo'].forEach(id=>document.getElementById(id).value='');
 }
 function exportCSV(){
-  const header = 'Tracking ID,Agent Name,Order Id,CPD Date,Attempts,Current Status,CX No,Item Description,Pincode,Profile ID';
+  const header = 'Tracking ID,Agent Name,Order Id,CPD Date,Attempts,Current Status,CX No,Item Description,Pincode,Profile ID,Agent No';
   const csv = header + '\n' + employees.map(e=>FIELDS.map(f=>`"${String(e[f]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
   const blob = new Blob([csv],{type:'text/csv'});
   const a = document.createElement('a');
@@ -602,7 +940,7 @@ function parseCSVText(text){
   lines.forEach((line,idx)=>{
     if(idx===0 && line.toLowerCase().includes('tracking')) return;
     const p = parseCSVLine(line);
-    if(p.length>=8) rows.push({trackingId:p[0],agentName:p[1],orderId:p[2],cpdDate:p[3],attempts:p[4],currentStatus:p[5],cxNo:p[6],itemDesc:p[7]||'',pincode:p[8]||'',profileId:p[9]||''});
+    if(p.length>=8) rows.push({trackingId:p[0],agentName:p[1],orderId:p[2],cpdDate:p[3],attempts:p[4],currentStatus:p[5],cxNo:p[6],itemDesc:p[7]||'',pincode:p[8]||'',profileId:p[9]||'',agentNo:p[10]||''});
   });
   return rows;
 }
@@ -691,9 +1029,9 @@ async function autoLoadFromSheet(){
     const rows = parseCSVText(text);
     if(rows.length){
       employees = rows;
-      saveData();
+      saveData(); renderOverview();
       if(document.getElementById('adminPanel').classList.contains('active')) renderList();
-      setSyncStatus(true);
+      setSyncStatus(true); lastSync = Date.now(); renderSyncTime(); saveSnapshot();
     } else { setSyncStatus(false); }
   }catch(err){ setSyncStatus(false); }
 }
