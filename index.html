@@ -284,6 +284,19 @@ button.st{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:p
 @keyframes colGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .col::before{content:"";position:absolute;top:0;left:100%;width:12px;height:100%;background:inherit;filter:brightness(.6);transform-origin:0 0;transform:skewY(-45deg)}
 .col::after{content:"";position:absolute;left:0;bottom:100%;width:100%;height:12px;background:inherit;filter:brightness(1.22);transform-origin:0 100%;transform:skewX(-45deg)}
+/* horizontal status bars */
+.hub .bars{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
+button.hrow{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hlbl{font-size:13px;font-weight:800;color:#F3EFE7;white-space:nowrap}
+.htrack{display:block;height:22px;padding:4px;box-sizing:border-box;border-radius:999px;background:rgba(0,0,0,.5);box-shadow:inset 0 2px 5px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.12)}
+.hfill{display:block;position:relative;overflow:hidden;height:100%;width:var(--w);border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%),var(--c);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px -2px var(--c);animation:hGrow .8s cubic-bezier(.2,.9,.25,1) var(--d,0s) both;transition:transform .15s}
+.hfill::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:hShine .9s ease calc(var(--d,0s) + .7s) both}
+.hnum{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:22px;font-weight:800;line-height:1;text-align:right;color:#fff}
+button.hrow:active .hfill{transform:translateY(2px)}
+.hub .lbl,.hub .tr,.hub .rk,.hub .meta,.hub .reason{font-weight:700}
+@keyframes hGrow{from{width:0}}
+@keyframes hShine{from{transform:translateX(-130%)}to{transform:translateX(230%)}}
+@media(prefers-reduced-motion:reduce){.hfill,.hfill::after{animation:none!important}}
 /* agent cards */
 .ag{background:linear-gradient(165deg,#FCFAF7,#E3DED5);border:0;border-radius:22px;box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 18px 22px -14px rgba(60,50,30,.5)}
 .ag-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:104px;box-sizing:border-box;padding:12px 14px 10px 16px}
@@ -681,7 +694,7 @@ function renderOverview(){
   let ofd=0, und=0, del=0;
   employees.forEach(e=>{ const s=getStage(e.currentStatus); if(s===0) ofd++; else if(s===1) und++; else del++; });
   const mx = Math.max(ofd, und, del, 1);
-  const h = [[ofd,'OFD'],[und,'Undelivered'],[del,'Delivered']].map(([n,l],s)=>`<button type="button" class="st" onclick="setAgentFilter(${s},1)"><b>${n}</b><div class="col" style="height:${Math.max(6, Math.round(n/mx*98))}px;background:${COL[s]};animation-delay:${s*0.08}s"></div><span>${l}</span></button>`).join('');
+  const h = [[ofd,'OFD'],[und,'Undelivered'],[del,'Delivered']].map(([n,l],s)=>`<button type="button" class="hrow" onclick="setAgentFilter(${s},1)"><span class="hlbl">${l}</span><span class="htrack"><i class="hfill" style="--w:${Math.max(3, Math.round(n/mx*100))}%;--c:${COL[s]};--d:${s*0.1}s"></i></span><b class="hnum">${n}</b></button>`).join('');
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
   renderHubBar(); renderSyncTime();
   renderAgentBoard();
