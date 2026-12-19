@@ -297,6 +297,23 @@ button.hrow:active .hfill{transform:translateY(2px)}
 @keyframes hGrow{from{width:0}}
 @keyframes hShine{from{transform:translateX(-130%)}to{transform:translateX(230%)}}
 @media(prefers-reduced-motion:reduce){.hfill,.hfill::after{animation:none!important}}
+/* conversion report */
+.cr-sub{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0 14px}
+.cr-row+.cr-row{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.cr-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.cr-name{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:17px;font-weight:800;color:var(--text)}
+.cr-tag{font-size:12px;font-weight:700;color:var(--muted);margin-left:8px}
+.cr-pct{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:26px;font-weight:800;line-height:1;color:var(--ok)}
+.cr-track{height:10px;margin:8px 0;border-radius:999px;background:#D9D4CA;box-shadow:inset 0 2px 3px rgba(60,50,30,.35);overflow:hidden}
+.cr-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),#2FB67C;animation:hGrow .8s cubic-bezier(.2,.9,.25,1) both}
+.cr-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-weight:700;color:var(--muted)}
+.cr-meta b{color:var(--text);font-weight:800}
+.cr-row.cr-total{margin-top:14px;padding:12px;border:0;border-radius:12px;background:rgba(60,50,30,.07)}
+@media(prefers-reduced-motion:reduce){.cr-track i{animation:none!important}}
+.cr-rc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cr-rc em{flex-basis:100%;font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.cr-rc span{padding:3px 10px;border-radius:999px;background:rgba(180,35,24,.1);color:var(--danger);font-size:12px;font-weight:700}
+.cr-rc span b{font-weight:800}
 /* agent cards */
 .ag{background:linear-gradient(165deg,#FCFAF7,#E3DED5);border:0;border-radius:22px;box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 18px 22px -14px rgba(60,50,30,.5)}
 .ag-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:104px;box-sizing:border-box;padding:12px 14px 10px 16px}
@@ -372,7 +389,6 @@ button.hrow:active .hfill{transform:translateY(2px)}
     </div>
 
     <section id="empSection" class="screen active">
-      <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
       <div class="card">
         <h2>Enter Last 4 Digits of Tracking ID</h2>
         <p class="sub">Demo: <code>1001</code> · <code>1002</code> · <code>1003</code></p>
@@ -394,6 +410,8 @@ button.hrow:active .hfill{transform:translateY(2px)}
         <button class="btn btn-secondary" style="width:100%" onclick="searchByAgent()">🔍 Find Agent's Shipments</button>
         <div id="agentResults" style="margin-top:12px"></div>
       </div>
+      <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
+      <div class="card" id="convCard"><h2>Conversion Report</h2><p class="cr-sub">EOB = past promise date · CPD = today · FDD = future date</p><div id="convReport"></div></div>
       <div class="card" id="agentBoard">
         <h2>Agent-wise Report</h2>
         <p class="sub" id="boardSub">Loading...</p>
@@ -403,10 +421,9 @@ button.hrow:active .hfill{transform:translateY(2px)}
           <button onclick="setAgentFilter(1)">Undelivered</button>
           <button onclick="setAgentFilter(2)">Delivered</button>
         </div>
-        <div class="board-tools"><input type="search" id="boardSearch" class="input" placeholder="Agent, tracking ID, pincode" oninput="renderAgentBoard()"><select id="boardSort" class="input" onchange="renderAgentBoard()"><option value="auto">Auto sort</option><option value="risk">Most at risk</option><option value="low">Lowest delivery %</option><option value="high">Best delivery %</option><option value="name">A to Z</option></select></div>
+        <div class="board-tools"><input type="search" id="boardSearch" class="input" placeholder="Agent, tracking ID, pincode" oninput="renderAgentBoard()"><select id="boardSort" class="input" onchange="renderAgentBoard()"><option value="auto">Auto sort</option><option value="low">Lowest delivery %</option><option value="high">Best delivery %</option><option value="name">A to Z</option></select></div>
         <div id="reasonBar" class="reason-bar"></div>
         <div id="agentBoardList"></div>
-        <div class="row" style="margin:0"><button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="shareReport(this)">📋 Share / Copy</button><button class="btn btn-secondary" style="flex:1;justify-content:center" onclick="exportAgentCSV()">📥 Agent CSV</button></div>
       </div>
     </section>
 
@@ -544,7 +561,8 @@ function getStage(status){
   const tokens = raw.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
   const exactCodes = ['CNR','RFR','NCD','ICA','ORC'];
   if(tokens.some(t=>exactCodes.includes(t))) return 1;
-  if(s.includes('damage') || s.includes('undeliver')) return 1;
+  if(s.includes('damage') || s.includes('undeliver') || /not\s+deliver|fail/.test(s)) return 1;
+  if(/out\s*for\s*deliver|\bofd\b/.test(s)) return 0;
   if(s.includes('deliver')) return 2;
   return 0;
 }
@@ -555,11 +573,18 @@ function getAttemptClass(status, attempts){
   if(!isNaN(n) && n >= 3) return 'attempt-red';
   return 'attempt-green';
 }
+function parseDate(v){
+  const s = String(v||'').trim(); if(!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+  if(m) return new Date(m[3].length<4 ? 2000+(+m[3]) : +m[3], +m[2]-1, +m[1]);
+  const d = new Date(s); return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
 function getPendingDays(cpdDate){
-  if(!cpdDate) return null;
-  const d = new Date(cpdDate);
-  if(isNaN(d.getTime())) return null;
-  return Math.floor((Date.now() - d.getTime()) / 86400000);
+  const d = parseDate(cpdDate); if(!d) return null;
+  const n = new Date();
+  return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - d) / 864e5);
 }
 function getRemark(trackingId){
   try{ const all = JSON.parse(localStorage.getItem('cwj_remarks')||'{}'); return all[trackingId] || {}; }
@@ -696,7 +721,7 @@ function renderOverview(){
   const mx = Math.max(ofd, und, del, 1);
   const h = [[ofd,'OFD'],[und,'Undelivered'],[del,'Delivered']].map(([n,l],s)=>`<button type="button" class="hrow" onclick="setAgentFilter(${s},1)"><span class="hlbl">${l}</span><span class="htrack"><i class="hfill" style="--w:${Math.max(3, Math.round(n/mx*100))}%;--c:${COL[s]};--d:${s*0.1}s"></i></span><b class="hnum">${n}</b></button>`).join('');
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
-  renderHubBar(); renderSyncTime();
+  renderHubBar(); renderConvReport(); renderSyncTime();
   renderAgentBoard();
 }
 // ---------- agent-wise report ----------
@@ -709,9 +734,9 @@ function agentStats(){
   employees.forEach(e=>{
     const name = String(e.agentName||'').trim().replace(/\s+/g,' ') || 'Unknown';
     const k = name.toLowerCase();
-    const a = m[k] || (m[k] = {name, c:[0,0,0], risk:0, phone:'', list:[]});
+    const a = m[k] || (m[k] = {name, c:[0,0,0], phone:'', list:[]});
     const s = getStage(e.currentStatus);
-    if(!a.phone && e.agentNo) a.phone = String(e.agentNo).replace(/[^\d+]/g,''); const risk = s<2 && getAttemptClass(e.currentStatus, e.attempts)==='attempt-red'; a.c[s]++; if(risk) a.risk++; a.list.push({e, s, risk, code: s===1 ? reasonCode(e.currentStatus) : ''});
+    if(!a.phone && e.agentNo) a.phone = String(e.agentNo).replace(/[^\d+]/g,''); a.c[s]++; a.list.push({e, s, code: s===1 ? reasonCode(e.currentStatus) : ''});
   });
   return Object.values(m);
 }
@@ -744,7 +769,6 @@ function renderAgentBoard(){
   const pend = a => a.c[0]+a.c[1], rate = a => a.c[2]/(pend(a)+a.c[2]);
   const cmp = {
     auto: (a,b)=> f<0 ? pend(b)-pend(a) : b.c[f]-a.c[f],
-    risk: (a,b)=> (b.risk-a.risk) || (pend(b)-pend(a)),
     low:  (a,b)=> rate(a)-rate(b),
     high: (a,b)=> rate(b)-rate(a),
     name: ()=>0
@@ -768,19 +792,18 @@ function renderAgentBoard(){
   const html = boardView.map((a,i)=>{
     const t = a.c[0]+a.c[1]+a.c[2], open = a.auto || openAgent===a.name.toLowerCase();
     const w = n => (n/t*100).toFixed(1);
-    const ships = open ? a.ships.map(({e,s,risk})=>{
+    const ships = open ? a.ships.map(({e,s})=>{
       const d = getPendingDays(e.cpdDate);
-      const note = (risk ? '⚠ risk ' : '') + (s===1 && d>0 ? d+'d pending' : '');
+      const note = (s===1 && d>0 ? d+'d pending' : '');
       return `<div class="ag-ship"><span data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><i class="dot d${s}"></i>${esc(e.trackingId)}<small>${esc(e.currentStatus)}</small>${note ? `<em>${note}</em>` : ''}</span>${e.cxNo ? `<a href="tel:${esc(e.cxNo)}">📞</a>` : ''}</div>`;
     }).join('') : '';
     const wa = a.phone ? `https://wa.me/${a.phone.replace(/\D/g,'').replace(/^(\d{10})$/,'91$1')}${pend(a) ? '?text='+encodeURIComponent(pendingText(a)) : ''}` : '';
-    const act = (pend(a) || a.phone) ? `<div class="ag-act">${pend(a) ? `<button class="btn btn-secondary" onclick="shareAgent(${i},this)">📤 Send pending list</button>` : ''}${a.phone ? `<a class="btn btn-secondary" href="tel:${esc(a.phone)}">📞 Call</a><a class="btn btn-secondary" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div>` : '';
+    const act = a.phone ? `<div class="ag-act"><a class="btn btn-secondary" href="tel:${esc(a.phone)}">📞 Call</a><a class="btn btn-secondary" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a></div>` : '';
     return `<div class="ag">
       <div class="ag-head" onclick="toggleAgent(${i})">
         <div class="ag-info">
           <p class="ag-name">${esc(a.name)}</p>
           <p class="ag-pct">${ratePct(a.c)}% delivered${trendTag(ratePct(a.c), agentPrev(prev, a))} ${open?'▴':'▾'}</p>
-          <p class="rkd${a.risk ? '' : ' ok'}">${a.risk ? '<i></i>'+a.risk+' at risk' : 'Nothing at risk'}</p>
         </div>
         <div class="mini">${[['OFD',0],['Und',1],['Del',2]].map(([l,k])=>`<div class="st"><b>${a.c[k]}</b><div class="col" style="height:${Math.max(6, Math.round(a.c[k]/mxc*36))}px;background:${COL[k]};animation-delay:${k*0.07}s"></div><span>${l}</span></div>`).join('')}</div>
       </div>
@@ -789,50 +812,47 @@ function renderAgentBoard(){
   }).join('') || '<p class="sub">No agents found.</p>';
   if(html !== lastBoardHtml){ box.innerHTML = html; lastBoardHtml = html; }
 }
-function sendText(txt, btn){
-  const flash = m => { const o = btn.textContent; btn.textContent = m; setTimeout(()=>{ btn.textContent = o; }, 1800); };
-  if(navigator.share){ navigator.share({text:txt}).catch(()=>{}); }
-  else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>flash('✅ Copied')).catch(()=>flash('Copy failed')); }
-  else flash('Sharing not supported');
-}
-function shareReport(btn){
-  const L = agentStats().sort((a,b)=>(b.c[0]+b.c[1])-(a.c[0]+a.c[1]) || a.name.localeCompare(b.name));
-  const T = [0,0,0]; let R = 0;
-  L.forEach(a=>{ a.c.forEach((n,i)=>{ T[i]+=n; }); R += a.risk; });
-  sendText('FLIP-BUDDY Report, ' + new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) + '\n\n'
-    + L.map(a=>`${a.name}: OFD ${a.c[0]} | Undelivered ${a.c[1]} | Delivered ${a.c[2]}${a.risk ? ' | At risk '+a.risk : ''}`).join('\n')
-    + `\n\nTotal: OFD ${T[0]} | Undelivered ${T[1]} | Delivered ${T[2]}${R ? ' | At risk '+R : ''}`, btn);
-}
 function pendingText(a){
   const P = a.list.filter(x=>x.s<2);
-  return `${a.name}, aapke ${P.length} shipments pending hain:\n` + P.map(({e,s,risk})=>{
+  return `${a.name}, aapke ${P.length} shipments pending hain:\n` + P.map(({e,s})=>{
     const d = getPendingDays(e.cpdDate);
-    return `- ${e.trackingId} (${s===0 ? 'OFD' : 'Undelivered'}${s===1 && d>0 ? ', '+d+'d pending' : ''}${risk ? ', at risk' : ''})`;
+    return `- ${e.trackingId} (${s===0 ? 'OFD' : 'Undelivered'}${s===1 && d>0 ? ', '+d+'d pending' : ''})`;
   }).join('\n') + '\nPlease update karo.';
 }
-function shareAgent(i, btn){ if(boardView[i]) sendText(pendingText(boardView[i]), btn); }
-function exportAgentCSV(){
-  const rows = agentStats().sort((a,b)=>(b.c[0]+b.c[1])-(a.c[0]+a.c[1]));
-  const csv = 'Agent Name,OFD,Undelivered,Delivered,Total,Delivery %,At Risk\n' + rows.map(a=>{
-    const t = a.c[0]+a.c[1]+a.c[2];
-    return [`"${a.name.replace(/"/g,'""')}"`, a.c[0], a.c[1], a.c[2], t, Math.round(a.c[2]/t*100), a.risk].join(',');
-  }).join('\n');
-  const l = document.createElement('a');
-  l.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  l.download = 'agent-report.csv'; l.click();
+function renderConvReport(){
+  const box = document.getElementById('convReport');
+  if(!box) return;
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const B = [['EOB','Past dates'],['CPD','Today'],['FDD','Future dates'],['No date','Date missing']];
+  const c = B.map(()=>[0,0,0]), rc = B.map(()=>({}));
+  employees.forEach(e=>{
+    const d = parseDate(e.cpdDate), k = !d ? 3 : d<today ? 0 : d>today ? 2 : 1, st = getStage(e.currentStatus);
+    c[k][st]++;
+    if(st===1){ const r = reasonCode(e.currentStatus); rc[k][r] = (rc[k][r]||0) + 1; }
+  });
+  const row = (name, tag, a, r, tot) => {
+    const t = a[0]+a[1]+a[2], cv = t ? Math.round(a[2]/t*100) : 0, ex = t ? Math.round((a[2]+a[0])/t*100) : 0;
+    const chips = Object.entries(r).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span>${esc(k)} <b>${v}</b></span>`).join('');
+    return `<div class="cr-row${tot ? ' cr-total' : ''}"><div class="cr-top"><div><b class="cr-name">${name}</b><span class="cr-tag">${tag}</span></div><b class="cr-pct">${cv}%</b></div><div class="cr-track"><i style="width:${cv}%"></i></div><div class="cr-meta"><span>Total <b>${t}</b></span><span>OFD <b>${a[0]}</b></span><span>Undelivered <b>${a[1]}</b></span><span>Delivered <b>${a[2]}</b></span><span>Expected <b>${ex}%</b></span></div>${chips ? `<div class="cr-rc"><em>Undelivered by reason</em>${chips}</div>` : ''}</div>`;
+  };
+  const all = [0,0,0], allr = {};
+  c.forEach(a=>a.forEach((v,i)=>{ all[i] += v; }));
+  rc.forEach(r=>Object.entries(r).forEach(([k,v])=>{ allr[k] = (allr[k]||0) + v; }));
+  const h = B.map((b,i)=> (i<3 || c[i][0]+c[i][1]+c[i][2]) ? row(b[0], b[1], c[i], rc[i]) : '').join('') + row('Total', 'All shipments', all, allr, true);
+  if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
 }
 function renderHubBar(){
   const box = document.getElementById('hubBar');
   if(!box) return;
   const c = [0,0,0];
   employees.forEach(e=>{ c[getStage(e.currentStatus)]++; });
-  const p = prevSnap(), total = c[0]+c[1]+c[2], risk = agentStats().reduce((n,a)=>n+a.risk,0);
+  const p = prevSnap(), total = c[0]+c[1]+c[2];
   const tt = p ? trendTag(ratePct(c), ratePct(p.c)) : '';
   const expectedPct = total ? Math.round((c[2]+c[0])/total*100) : 0;
   const reasonCounts = {};
   employees.forEach(e=>{ if(getStage(e.currentStatus)===1){ const code = reasonCode(e.currentStatus); reasonCounts[code] = (reasonCounts[code]||0)+1; } });
   const reasonSummary = Object.entries(reasonCounts).sort((a,b)=>b[1]-a[1]).map(([code,n])=>`${esc(code)} ${n}`).join(' &middot; ') || 'No undelivered items';
-  const h = `<p class="lbl">JHANJHARPUR Current Status</p><p class="big">${ratePct(c)}%</p>${p ? `<p class="tr">${tt || 'No change'} vs ${new Date(p.k+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</p>` : ''}<p class="rk${risk ? '' : ' ok'}">${risk ? '<i></i>'+risk+' at risk' : 'Nothing at risk'}</p><p class="meta">Total Shipments: <b>${total}</b> &middot; Expected Conversion: <b>${expectedPct}%</b></p><p class="reason">${reasonSummary}</p>`;
+  const h = `<p class="lbl">JHANJHARPUR Current Status</p><p class="big">${ratePct(c)}%</p>${p ? `<p class="tr">${tt || 'No change'} vs ${new Date(p.k+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</p>` : ''}<p class="meta">Total Shipments: <b>${total}</b> &middot; Expected Conversion: <b>${expectedPct}%</b></p><p class="reason">${reasonSummary}</p>`;
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
 }
 function renderSyncTime(){
