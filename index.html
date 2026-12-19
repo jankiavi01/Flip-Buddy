@@ -260,19 +260,22 @@ code{background:rgba(60,50,30,.08)}
 .reason-bar button{background:#F4F1EB}
 .d0{background:#F2A41F}.d1{background:#E5484D}.d2{background:#2FB67C}
 /* hero slab with extruded columns */
-.hub{position:relative;display:flex;justify-content:space-between;align-items:flex-end;box-sizing:border-box;height:226px;margin-bottom:14px;padding:22px 22px 34px 20px;border-radius:26px;overflow:hidden;background:linear-gradient(170deg,#262B37,#12151B 70%);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 3px 0 #07090C,0 26px 34px -16px rgba(15,18,25,.7);color:#EEEAE3}
+.hub{position:relative;display:flex;flex-direction:column;box-sizing:border-box;min-height:260px;height:auto;margin-bottom:14px;padding:22px 22px 30px 20px;border-radius:26px;overflow:hidden;background:linear-gradient(170deg,#262B37,#12151B 70%);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 3px 0 #07090C,0 26px 34px -16px rgba(15,18,25,.7);color:#EEEAE3}
 .hub .floor{position:absolute;left:-15%;right:-15%;bottom:-46px;height:170px;background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px);background-size:26px 26px;transform:perspective(240px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
 .hub .hl,.hub .bars{position:relative;z-index:1}
-.hub .hl{align-self:flex-start;min-width:0}
-.hub .hl p{margin:0}
-.hub .lbl{font-size:13px;color:#C9C4BA}
-.hub .hl .big{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:62px;line-height:1;letter-spacing:-2px;margin:6px 0 8px}
+.hub .hl{width:100%;min-width:0}
+.hub .hl p{margin:0;width:100%;box-sizing:border-box}
+.hub .lbl{font-size:13px;color:#C9C4BA;text-transform:uppercase;letter-spacing:.5px}
+.hub .hl .big{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:46px;line-height:1;letter-spacing:-1px;margin:8px 0 10px}
 .hub .tr{font-size:13px;font-weight:600;color:#C9C4BA}
 .hub .up{color:#5BDCA6}.hub .down{color:#FF9A9D}
-.hub .hl .rk{margin-top:14px;font-size:13px;font-weight:600;color:#FF9A9D;display:flex;align-items:center;gap:7px}
+.hub .hl .rk{margin-top:12px;font-size:13px;font-weight:600;color:#FF9A9D;display:flex;align-items:center;gap:7px}
 .hub .hl .rk.ok{color:#C9C4BA}
-.rk i,.rkd i{width:8px;height:8px;background:#E5484D;transform:rotate(45deg)}
-.hub .bars{display:flex;align-items:flex-end;gap:8px}
+.hub .hl .meta{margin-top:14px;font-size:12px;color:#C9C4BA;line-height:1.6}
+.hub .hl .meta b{color:#EEEAE3;font-weight:700}
+.hub .hl .reason{margin-top:6px;font-size:11px;color:#9A968C;line-height:1.6;max-width:100%;word-break:break-word;overflow-wrap:anywhere}
+.rk i,.rkd i{width:8px;height:8px;background:#E5484D;transform:rotate(45deg);flex-shrink:0}
+.hub .bars{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:20px;width:100%}
 button.st{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .st{display:flex;flex-direction:column;align-items:center}
 .st b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:20px;font-weight:800;margin-bottom:16px;line-height:1}
@@ -810,9 +813,13 @@ function renderHubBar(){
   if(!box) return;
   const c = [0,0,0];
   employees.forEach(e=>{ c[getStage(e.currentStatus)]++; });
-  const p = prevSnap(), t = (c[0]+c[1]+c[2]) || 1, risk = agentStats().reduce((n,a)=>n+a.risk,0);
+  const p = prevSnap(), total = c[0]+c[1]+c[2], risk = agentStats().reduce((n,a)=>n+a.risk,0);
   const tt = p ? trendTag(ratePct(c), ratePct(p.c)) : '';
-  const h = `<p class="lbl">Hub delivery rate</p><p class="big">${ratePct(c)}%</p><p class="tr">${p ? (tt || 'No change') + ' vs ' + new Date(p.k+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : 'No earlier day saved'}</p><p class="rk${risk ? '' : ' ok'}">${risk ? '<i></i>'+risk+' at risk' : 'Nothing at risk'}</p>`;
+  const expectedPct = total ? Math.round((c[2]+c[0])/total*100) : 0;
+  const reasonCounts = {};
+  employees.forEach(e=>{ if(getStage(e.currentStatus)===1){ const code = reasonCode(e.currentStatus); reasonCounts[code] = (reasonCounts[code]||0)+1; } });
+  const reasonSummary = Object.entries(reasonCounts).sort((a,b)=>b[1]-a[1]).map(([code,n])=>`${esc(code)} ${n}`).join(' &middot; ') || 'No undelivered items';
+  const h = `<p class="lbl">JHANJHARPUR Current Status</p><p class="big">${ratePct(c)}%</p>${p ? `<p class="tr">${tt || 'No change'} vs ${new Date(p.k+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</p>` : ''}<p class="rk${risk ? '' : ' ok'}">${risk ? '<i></i>'+risk+' at risk' : 'Nothing at risk'}</p><p class="meta">Total Shipments: <b>${total}</b> &middot; Expected Conversion: <b>${expectedPct}%</b></p><p class="reason">${reasonSummary}</p>`;
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
 }
 function renderSyncTime(){
