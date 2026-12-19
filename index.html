@@ -411,7 +411,7 @@ button.hrow:active .hfill{transform:translateY(2px)}
         <div id="agentResults" style="margin-top:12px"></div>
       </div>
       <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
-      <div class="card" id="convCard"><h2>Conversion Report</h2><p class="cr-sub">EOB = past promise date · CPD = today · FDD = future date</p><div id="convReport"></div></div>
+      <div class="card" id="convCard"><h2>Conversion Report</h2><p class="cr-sub" id="crSub">EOB = past promise date · CPD = yesterday (data day) · FDD = after</p><div id="convReport"></div></div>
       <div class="card" id="agentBoard">
         <h2>Agent-wise Report</h2>
         <p class="sub" id="boardSub">Loading...</p>
@@ -822,8 +822,12 @@ function pendingText(a){
 function renderConvReport(){
   const box = document.getElementById('convReport');
   if(!box) return;
-  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  const B = [['EOB','Past dates'],['CPD','Today'],['FDD','Future dates'],['No date','Date missing']];
+  // data is updated as of yesterday, so yesterday's promise date counts as CPD
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+  const ref = today.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const sub = document.getElementById('crSub');
+  if(sub) sub.textContent = 'CPD = ' + ref + ' (yesterday, data day) · EOB = before · FDD = after';
+  const B = [['EOB','Before ' + ref],['CPD',ref],['FDD','After ' + ref],['No date','Date missing']];
   const c = B.map(()=>[0,0,0]), rc = B.map(()=>({}));
   employees.forEach(e=>{
     const d = parseDate(e.cpdDate), k = !d ? 3 : d<today ? 0 : d>today ? 2 : 1, st = getStage(e.currentStatus);
