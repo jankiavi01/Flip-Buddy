@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FLIP-BUDDY</title>
 <meta name="claude:search" content="FLIP-BUDDY — a Midnight/Purple/Electric-Blue/Cyan glassmorphism delivery tracking dashboard for Flipkart hub staff, developed by Janki. Tap-to-call, barcode scanning, agent search, live OFD/Undelivered/Delivered overview, a top-3 shame alert and a top-3 praise banner, per-shipment remarks, and offline PWA support, on top of animated blobs/stars background, glass cards, and a 5-second splash. Employees enter the last 4 digits of a tracking ID to see a progress timeline and route bar; an admin panel (PIN protected) manages the full shipment list with CSV import/export and live Google Sheet auto-sync.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#E6E2DA">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@500;600&family=Unbounded:wght@500;900&family=Caveat:wght@700&family=Mr+Dafoe&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#090D35; --bg2:#0d1150; --purple:#5B10E8; --blue:#0A84FF; --cyan:#19F0FF;
@@ -333,6 +333,84 @@ button.hrow:active .hfill{transform:translateY(2px)}
 .cr-mf{border-top:2px solid var(--border);color:var(--text);font-weight:800}
 .tid-red{color:var(--danger)!important;-webkit-text-fill-color:var(--danger)!important;font-weight:800}
 #convReport{margin-top:12px}
+.fq-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.fq-chips button{border:1px solid var(--border);background:rgba(60,50,30,.06);color:var(--text);font:inherit;font-weight:800;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.fq-chips button.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.fq-item{padding:10px 0;border-top:1px solid var(--border)}
+.fq-top{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--text)}
+.fq-sub{font-size:12px;font-weight:700;color:var(--muted);margin:3px 0 8px}
+.fq-act{display:flex;gap:6px;flex-wrap:wrap}
+.fq-act a,.fq-act button{border:1px solid var(--border);background:rgba(60,50,30,.06);color:var(--text);font:inherit;font-size:12px;font-weight:800;padding:6px 10px;border-radius:10px;text-decoration:none;cursor:pointer}
+.fq-act button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ac-t{width:100%;border-collapse:collapse;font-size:12px;font-weight:700}
+.ac-t th{font-size:11px;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 2px}
+.ac-t td{padding:7px 2px;border-top:1px solid var(--border);text-align:center;color:var(--muted)}
+.ac-t td:first-child,.ac-t th:first-child{text-align:left;color:var(--text);font-weight:800}
+.ac-t .g,.cr-leg b.g{color:var(--ok);font-weight:800}
+.ac-t .r,.cr-leg b.r{color:var(--danger);font-weight:800}
+.tr-bars{display:flex;align-items:flex-end;gap:6px;margin:12px 0 4px}
+.tr-bars div{display:flex;flex-direction:column;justify-content:flex-end;flex:1;text-align:center;font-size:10px;font-weight:700;color:var(--muted)}
+.tr-bars i{display:block;border-radius:6px 6px 0 0;background:#2FB67C;margin:2px 0}
+.dc{margin-top:12px;font-size:12px;font-weight:700;color:var(--muted)}
+.dc.bad{color:var(--danger)}
+#agentConv,#trendBox,#queueBox{margin-top:12px}
+/* splash v2 */
+#splash{background:#0F1218;gap:18px;color:#F4EFE6}
+#splash::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(242,164,31,.08) 0 14px,transparent 14px 28px)}
+.sx-top{position:relative;margin:0;font:700 clamp(9px,2.8vw,11px)/1 'Unbounded',sans-serif;letter-spacing:3px;white-space:nowrap;text-align:center;color:#F2A41F;opacity:0;animation:sxFade .6s ease .2s forwards}
+.sx-title{position:relative;display:flex;margin:0;font-family:'Unbounded','Bricolage Grotesque',sans-serif;font-weight:900;font-size:clamp(28px,10vw,62px);line-height:1;letter-spacing:-1px;background:none;filter:none;opacity:1;animation:none;color:#F4EFE6;text-shadow:none}
+.sx-title span{display:inline-block;opacity:0;transform:translateY(-70px) rotate(-10deg);animation:sxDrop .6s cubic-bezier(.3,1.5,.5,1) calc(.35s + var(--i)*.07s) forwards;color:#F4EFE6;text-shadow:0 4px 0 #000}
+.sx-title span:nth-child(-n+4){color:#F2A41F}
+.sx-title span.dash{color:#7CF5C0}
+.sx-title::after{content:"";position:absolute;top:-10px;bottom:-10px;left:0;width:5px;border-radius:3px;background:#7CF5C0;box-shadow:0 0 18px 5px rgba(124,245,192,.8);opacity:0;animation:sxScan 1s ease-in-out 1.2s forwards}
+.sx-belt{position:relative;width:min(72vw,300px);height:8px;border-radius:8px;background:repeating-linear-gradient(90deg,#2B303B 0 14px,#1C2028 14px 28px);animation:sxBelt .5s linear infinite}
+.sx-box{position:absolute;bottom:8px;left:-34px;width:26px;height:20px;border-radius:4px;background:#C98B2B;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 0 0 2px #E7B15A;animation:sxRide 1.8s cubic-bezier(.5,0,.3,1) .9s forwards}
+.sx-box::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:rgba(255,255,255,.55)}
+.sx-tag{position:relative;margin:0;font:500 11px/1 'Unbounded',sans-serif;letter-spacing:4px;color:#9AA3B2;opacity:0;animation:sxFade .6s ease 1.5s forwards}
+.sx-tag{font-size:clamp(9px,2.7vw,11px);letter-spacing:2.5px;white-space:nowrap;text-align:center}
+.sx-belt{margin:6px 0}
+.sx-sign{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(-56px - .35 * clamp(48px,14.5vw,80px));transform:rotate(-3deg);pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.14)) drop-shadow(0 9px 10px rgba(0,0,0,.18)) drop-shadow(0 0 18px rgba(242,164,31,.09))}
+.sx-nm{position:relative}
+.sx-sign::before{content:"";position:absolute;inset:-14px -30px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,18,24,.94) 0,rgba(15,18,24,.78) 48%,transparent 74%);filter:blur(7px);opacity:0;animation:sxPlate 1s ease 2.2s forwards}
+.sx-by{margin-top:2px;white-space:nowrap;font:700 clamp(8.5px,2.7vw,11px)/1 'Unbounded',sans-serif;letter-spacing:3px;text-transform:uppercase;color:#F2A41F;text-shadow:0 2px 0 rgba(0,0,0,.6);opacity:0;transform:translateY(8px);filter:blur(4px);animation:sxByIn .8s ease 5s forwards}
+.sx-ink{position:relative;white-space:nowrap;font-size:clamp(48px,14.5vw,80px);line-height:1.1;padding:.12em .35em .22em;font-family:'Mr Dafoe','Kaushan Script','Caveat',cursive;background:linear-gradient(100deg,#FFC95C 0%,#F2A41F 30%,#FFF6DA 48%,#FFC95C 66%,#F2A41F 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.7px rgba(70,35,0,.7);clip-path:inset(0 100% 0 0);animation:sxWrite 2.4s cubic-bezier(.45,.05,.3,1) 2.7s forwards,sxGlint 1.4s ease 5.7s forwards}
+.sx-swash{position:absolute;left:2%;bottom:-2px;width:96%;height:16px;overflow:visible}
+.sx-swash path{fill:none;stroke:url(#sxg);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sxDraw 1s ease 4.9s forwards}
+@keyframes sxPlate{to{opacity:.25}}
+@keyframes sxByIn{to{opacity:1;transform:none;filter:none}}
+@keyframes sxWrite{to{clip-path:inset(0 0 0 0)}}
+@keyframes sxDraw{to{stroke-dashoffset:0}}
+@keyframes sxGlint{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes sxDrop{to{opacity:1;transform:none}}
+@keyframes sxFade{to{opacity:1}}
+@keyframes sxScan{0%{left:0;opacity:1}90%{opacity:1}100%{left:calc(100% - 5px);opacity:0}}
+@keyframes sxBelt{to{background-position:28px 0}}
+@keyframes sxRide{to{left:calc(100% + 6px)}}
+/* live undel */
+.live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--danger);margin-right:8px;animation:lvPulse 1.4s infinite}
+@keyframes lvPulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.6)}70%{box-shadow:0 0 0 10px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+#liveCard h2 small{margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--danger);color:#fff;font-size:12px;font-weight:800;vertical-align:middle}
+.lv-item{padding:10px 12px;margin-top:8px;border-radius:12px;background:rgba(60,50,30,.05);border:1px solid var(--border)}
+.lv-item.new{border-color:var(--danger);background:rgba(180,35,24,.07)}
+.lv-top{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--text)}
+.lv-bk{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+.lv-new{background:var(--danger);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;margin-right:4px}
+.lv-name{margin-top:4px;font-size:13px;font-weight:800;color:var(--text)}
+.lv-rs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.lv-rs b{color:var(--text);font-weight:800}
+.lv-rs .lv-un b{color:var(--danger)}
+.lv-ago{margin-top:4px;font-size:11px;font-weight:700;color:var(--muted)}
+/* agent cpd strip */
+.ag-cpd{margin:3px 0 0;padding:0;font-size:11px;line-height:1.2;font-weight:700;color:var(--muted)}
+.ag-cpd span{display:block}
+.ag-cpd b{font-weight:800;color:var(--text)}
+.ag-cpd .p b{color:var(--warn)}
+.ag-cpd .r b{color:var(--danger)}
+@media(prefers-reduced-motion:reduce){.live-dot,.sx-belt{animation:none}}
+.pg{display:none}
+.pg.on{display:block;animation:pgIn .3s ease}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.pg.on{animation:none}}
 /* agent cards */
 .ag{background:linear-gradient(165deg,#FCFAF7,#E3DED5);border:0;border-radius:22px;box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 18px 22px -14px rgba(60,50,30,.5)}
 .ag-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:104px;box-sizing:border-box;padding:12px 14px 10px 16px}
@@ -351,9 +429,42 @@ button.hrow:active .hfill{transform:translateY(2px)}
 .mini .col::after{height:7px}
 /* floating dock */
 .dock{position:fixed;z-index:20;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(358px,calc(100% - 32px));height:62px;border-radius:24px;display:flex;align-items:center;justify-content:space-around;background:linear-gradient(#2B303C,#14171E);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 3px 0 #07090C,0 20px 26px -12px rgba(15,18,25,.75)}
-.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:48px;border:0;border-radius:16px;background:transparent;color:#CFCAC0;font:600 11px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:.2s}
+.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0;max-width:60px;height:48px;border:0;border-radius:16px;background:transparent;color:#CFCAC0;font:600 11px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:.2s}
 .dock button.on{color:#15181F;background:linear-gradient(#F6B73E,#E39512);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 0 #9A5F08;transform:translateY(-3px)}
 .dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* agent wise pincode assigned */
+#pinBoard h2{margin-bottom:2px}
+.pc-ag{padding:12px 0;border-bottom:1px dashed var(--border)}
+.pc-ag:last-child{border-bottom:0;padding-bottom:0}
+.pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.pc-name{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:16px;font-weight:800;color:var(--text)}
+.pc-cnt{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pc-chip{display:inline-flex;align-items:center;gap:9px;padding:6px 11px 6px 12px;border-radius:14px;color:var(--text);background:rgba(242,164,31,.16);border:1px solid rgba(138,87,0,.28)}
+.pc-pn{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:15px;font-weight:800;letter-spacing:.3px}
+.pc-mt{display:flex;flex-direction:column;gap:1px;padding-left:9px;border-left:1px solid rgba(138,87,0,.3)}
+.pc-mt span{font-size:9.5px;font-weight:600;line-height:1.3;color:var(--muted);white-space:nowrap}
+.pc-mt b{font-size:10px;font-weight:800;margin-left:2px}
+.pc-mt .po b{color:#8A5700}
+.pc-mt .pcp b{color:#2B44A8}
+.pc-mt .pt b{color:#262B37}
+.pc-none{font-size:12px;color:var(--muted)}
+/* shame alert */
+#alertBanner{position:relative;overflow:hidden;align-items:stretch;gap:12px;padding:12px 14px 12px 20px;border-radius:18px;background:linear-gradient(120deg,#FFE9E6,#FFF3D6);border:1px solid rgba(229,72,77,.45);box-shadow:0 1px 0 #fff inset,0 3px 0 rgba(180,35,24,.25),0 14px 22px -14px rgba(180,35,24,.55);animation:alertPop .4s ease,alGlow 2.4s ease-in-out infinite}
+#alertBanner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:repeating-linear-gradient(135deg,#E5484D 0 8px,#F2A41F 8px 16px)}
+@keyframes alGlow{50%{box-shadow:0 1px 0 #fff inset,0 3px 0 rgba(180,35,24,.25),0 14px 26px -10px rgba(229,72,77,.75)}}
+#alertBanner .alert-icon{align-self:center;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#E5484D;font-size:19px;animation:alertShake 1.2s ease-in-out infinite,alPing 1.8s ease-out infinite}
+@keyframes alPing{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}70%,100%{box-shadow:0 0 0 12px rgba(229,72,77,0)}}
+.al-body{flex:1;min-width:0}
+.al-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.al-tag{font-family:'Unbounded','Bricolage Grotesque',sans-serif;font-size:10px;font-weight:900;letter-spacing:2px;color:#B42318}
+.al-rank{padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#fff;background:#262B37}
+#alertBanner .alert-text{margin:0;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--text)}
+#alertBanner .alert-text.swap{animation:alSwap .5s ease}
+@keyframes alSwap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.al-cnt{align-self:center;flex:none;text-align:center;padding:6px 10px;border-radius:14px;background:#fff;box-shadow:0 1px 0 #fff inset,0 2px 0 #E4B7B2}
+.al-cnt b{display:block;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:22px;font-weight:800;line-height:1;color:#B42318}
+.al-cnt small{display:block;margin-top:2px;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -366,11 +477,10 @@ button.hrow:active .hfill{transform:translateY(2px)}
 <div id="stars"></div>
 
 <div id="splash">
-  <h1 class="sp-title">FLIP-BUDDY</h1>
-  <div class="sp-tagwrap">
-    <span class="sp-tag t1 sp-credit">Coded By Janki</span>
+  <p class="sx-top">MINI DASHBOARD IN YOUR POCKET</p>
+  <h1 class="sx-title" aria-label="FLIP-BUDDY"><span class="" style="--i:0">F</span><span class="" style="--i:1">L</span><span class="" style="--i:2">I</span><span class="" style="--i:3">P</span><span class="dash" style="--i:4">-</span><span class="" style="--i:5">B</span><span class="" style="--i:6">U</span><span class="" style="--i:7">D</span><span class="" style="--i:8">D</span><span class="" style="--i:9">Y</span></h1>
+  <div class="sx-belt"><i class="sx-box"></i></div><div class="sx-sign" role="img" aria-label="Developed And Designed By Janki"><div class="sx-nm"><div class="sx-ink"><span class="sx-name">Janki</span></div><svg class="sx-swash" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sxg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#C98B2B" stop-opacity="0"/><stop offset=".25" stop-color="#F2A41F"/><stop offset=".7" stop-color="#FFE3A3"/><stop offset="1" stop-color="#F2A41F"/></linearGradient></defs><path pathLength="1" d="M6 15C60 4 118 20 186 10S272 4 294 11"/></svg></div><div class="sx-by">Developed And Designed By</div></div>
   </div>
-</div>
 
 <div id="scanOverlay" class="scan-overlay hidden">
   <div class="scan-box">
@@ -394,8 +504,12 @@ button.hrow:active .hfill{transform:translateY(2px)}
     </div>
 
     <div id="alertBanner" class="alert-banner hidden">
-      <span class="alert-icon">⚠️</span>
-      <span class="alert-text"></span>
+      <span class="alert-icon">🚨</span>
+      <div class="al-body">
+        <div class="al-top"><b class="al-tag">SHAME ALERT</b><span class="al-rank"></span></div>
+        <p class="alert-text"></p>
+      </div>
+      <div class="al-cnt"><b>0</b><small>OFD pending</small></div>
     </div>
     <div id="praiseBanner" class="alert-banner praise-banner hidden">
       <span class="alert-icon">🏆</span>
@@ -408,6 +522,7 @@ button.hrow:active .hfill{transform:translateY(2px)}
     </div>
 
     <section id="empSection" class="screen active">
+      <div class="pg on" id="pg_track">
       <div class="card">
         <h2>Enter Last 4 Digits of Tracking ID</h2>
         <p class="sub">Demo: <code>1001</code> · <code>1002</code> · <code>1003</code></p>
@@ -429,8 +544,15 @@ button.hrow:active .hfill{transform:translateY(2px)}
         <button class="btn btn-secondary" style="width:100%" onclick="searchByAgent()">🔍 Find Agent's Shipments</button>
         <div id="agentResults" style="margin-top:12px"></div>
       </div>
+      </div>
+      <div class="pg" id="pg_live">
+      <div class="card" id="liveCard"><h2><span class="live-dot"></span>Live Undel Status<small id="liveCount">0</small></h2><div id="liveBox"></div></div>
+      </div>
+      <div class="pg" id="pg_status">
       <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
       <div class="card" id="convCard"><h2>Conversion Report</h2><div id="convReport"></div></div>
+      </div>
+      <div class="pg" id="pg_agents">
       <div class="card" id="agentBoard">
         <h2>Agent-wise Report</h2>
         <p class="sub" id="boardSub">Loading...</p>
@@ -443,6 +565,12 @@ button.hrow:active .hfill{transform:translateY(2px)}
         <div class="board-tools"><input type="search" id="boardSearch" class="input" placeholder="Agent, tracking ID, pincode" oninput="renderAgentBoard()"><select id="boardSort" class="input" onchange="renderAgentBoard()"><option value="auto">Auto sort</option><option value="low">Lowest delivery %</option><option value="high">Best delivery %</option><option value="name">A to Z</option></select></div>
         <div id="reasonBar" class="reason-bar"></div>
         <div id="agentBoardList"></div>
+      </div>
+      <div class="card" id="pinBoard">
+        <h2>Agent Wise Pincode Assigned</h2>
+        <p class="sub" id="pinSub">Loading...</p>
+        <div id="pinBoardList"></div>
+      </div>
       </div>
     </section>
 
@@ -459,13 +587,13 @@ button.hrow:active .hfill{transform:translateY(2px)}
     <section id="adminPanel" class="screen">
       <div class="card">
         <div class="admin-head">
-          <h2>Total Employees: <span id="totalCount" style="color:var(--cyan)"></span></h2>
+          <h2>Total Shipments: <span id="totalCount" style="color:var(--cyan)"></span></h2>
           <button class="btn btn-secondary" onclick="logout()">Logout</button>
         </div>
         <div class="row">
           <button class="btn btn-primary" onclick="exportCSV()">📥 Export CSV</button>
           <button class="btn btn-secondary" onclick="document.getElementById('csvFile').click()">📤 Import CSV</button>
-          <button class="btn btn-primary" onclick="toggleForm()">➕ Add Employee</button>
+          <button class="btn btn-primary" onclick="toggleForm()">➕ Add Shipment</button>
           <input type="file" id="csvFile" accept=".csv" hidden onchange="importCSV(event)">
         </div>
         <div class="row" style="align-items:center">
@@ -486,15 +614,17 @@ button.hrow:active .hfill{transform:translateY(2px)}
             <input id="fAgentNo" class="input" placeholder="Agent No (optional)">
             <input id="fDesc" class="input" placeholder="Item Description">
           </div>
-          <button class="btn btn-primary" onclick="addEmp()">✅ Add Employee</button>
+          <button class="btn btn-primary" onclick="addEmp()">✅ Save Shipment</button>
         </div>
-        <input type="search" id="searchBox" class="input" placeholder="Search by name, tracking ID, status..." oninput="renderList()" style="margin-top:14px">
+        <input type="search" id="searchBox" class="input" placeholder="Search by name, tracking ID, status..." oninput="listLimit=50;renderList()" style="margin-top:14px">
         <div id="empList" style="margin-top:12px"></div>
       </div>
     </section>
   </div>
   <nav class="dock" aria-label="Main">
     <button type="button" class="on" data-k="track" onclick="dockGo('track')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"></path><path d="M3 7.5 12 12l9-4.5M12 12v9"></path></svg>Track</button>
+    <button type="button" data-k="live" onclick="dockGo('live')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"></circle><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14"></path></svg>Live</button>
+    <button type="button" data-k="status" onclick="dockGo('status')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Status</button>
     <button type="button" data-k="agents" onclick="dockGo('agents')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M17 14.5c2.4 0 4 1.7 4 4"></path></svg>Agents</button>
     <button type="button" data-k="scan" onclick="dockGo('scan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"></path></svg>Scan</button>
     <button type="button" data-k="admin" onclick="dockGo('admin')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Admin</button>
@@ -514,12 +644,6 @@ catch(e){ employees = defaultData; }
 function saveData(){ try{ localStorage.setItem('cwj_employees_v3', JSON.stringify(employees)); }catch(e){} }
 
 let adminLogged = false;
-document.addEventListener('contextmenu', e=>e.preventDefault());
-document.addEventListener('keydown', e=>{
-  if(e.key==='F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key==='u')){
-    e.preventDefault();
-  }
-});
 
 function showTab(tab){
   document.getElementById('tabEmp').classList.toggle('active', tab==='emp');
@@ -532,18 +656,27 @@ function showTab(tab){
   document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on', b.dataset.k===dk));
 }
 let dockKey = 'track';
+function goPage(k){
+  dockKey = k;
+  document.querySelectorAll('#empSection .pg').forEach(x=>x.classList.toggle('on', x.id==='pg_'+k));
+  document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
+  document.getElementById('empSection').scrollIntoView({block:'start'});
+}
 function dockGo(k){
   if(k==='scan'){ showTab('emp'); openScanner(); return; }
-  dockKey = k;
-  if(k==='admin'){ showTab('admin'); return; }
-  showTab('emp');
-  const el = k==='agents' ? document.getElementById('agentBoard') : document.querySelector('#empSection .card');
-  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  if(k==='admin'){ dockKey = k; showTab('admin'); return; }
+  showTab('emp'); goPage(k);
 }
 const pins = document.querySelectorAll('.pin');
 pins.forEach((p,i)=>{
-  p.addEventListener('input', ()=>{ if(p.value && i<pins.length-1) pins[i+1].focus(); });
-  p.addEventListener('keydown', e=>{ if(e.key==='Backspace' && !p.value && i>0) pins[i-1].focus(); });
+  p.addEventListener('input', ()=>{ p.value = p.value.replace(/\D/g,'').slice(-1); if(p.value && i<pins.length-1) pins[i+1].focus(); if(Array.from(pins).every(x=>x.value)) checkEmp(); });
+  p.addEventListener('keydown', e=>{ if(e.key==='Backspace' && !p.value && i>0) pins[i-1].focus(); if(e.key==='Enter') checkEmp(); });
+  p.addEventListener('paste', e=>{
+    const d = (e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(-4);
+    if(!d) return; e.preventDefault();
+    pins.forEach((x,k)=>x.value = d[k]||'');
+    if(d.length===4) checkEmp(); else pins[d.length].focus();
+  });
 });
 function clearPins(){ pins.forEach(p=>p.value=''); document.getElementById('empResult').innerHTML=''; pins[0].focus(); }
 function badgeClass(status){
@@ -626,11 +759,17 @@ function renderTimeline(stageIdx){
     return `<div class="tl-step ${state}"><span class="tl-dot"></span><span class="tl-label">${label}</span></div>`;
   }).join('');
 }
-function checkEmp(){
+function checkEmp(forceId){
   let pin = Array.from(pins).map(i=>i.value).join('');
   if(pin.length!==4){ document.querySelector('.pin-area').classList.add('shake'); setTimeout(()=>document.querySelector('.pin-area').classList.remove('shake'),400); return; }
-  let emp = employees.find(e=>String(e.trackingId).slice(-4)===pin);
+  const fid = typeof forceId === 'string' ? forceId : '';
+  const hits = employees.filter(e=>String(e.trackingId).slice(-4)===pin);
   const box = document.getElementById('empResult');
+  if(hits.length>1 && !fid){
+    box.innerHTML = `<p class="sub" style="margin:14px 0 8px">${hits.length} shipments mile — ek chuno:</p>` + hits.map(e=>`<div class="emp-item" style="cursor:pointer;animation-delay:0s" data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><h3>${esc(e.agentName)}</h3><p>Tracking ID: ${tidH(e)}</p><p>Status: ${esc(e.currentStatus)}</p></div>`).join('');
+    return;
+  }
+  const emp = fid ? employees.find(e=>String(e.trackingId)===fid) : hits[0];
   if(emp){
     const stageIdx = getStage(emp.currentStatus);
     const pct = (stageIdx/(STAGES.length-1))*100;
@@ -685,7 +824,7 @@ function searchByAgent(){
   const matches = employees.filter(e=>String(e.agentName||'').toLowerCase().includes(q));
   if(!matches.length){ box.innerHTML = '<p class="sub">No shipments found for this agent.</p>'; return; }
   box.innerHTML = matches.map((e,i)=>`
-    <div class="emp-item" style="animation-delay:${i*0.04}s">
+    <div class="emp-item" style="animation-delay:${Math.min(i,12)*0.04}s">
       <h3>${esc(e.agentName)}</h3>
       <p>Tracking ID: ${tidH(e)}</p>
       <p>Status: ${esc(e.currentStatus)}</p>
@@ -740,7 +879,7 @@ function renderOverview(){
   const mx = Math.max(ofd, und, del, 1);
   const h = [[ofd,'OFD'],[und,'Undelivered'],[del,'Delivered']].map(([n,l],s)=>`<button type="button" class="hrow" onclick="setAgentFilter(${s},1)"><span class="hlbl">${l}</span><span class="htrack"><i class="hfill" style="--w:${Math.max(3, Math.round(n/mx*100))}%;--c:${COL[s]};--d:${s*0.1}s"></i></span><b class="hnum">${n}</b></button>`).join('');
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
-  renderHubBar(); renderConvReport(); renderSyncTime();
+  renderHubBar(); renderConvReport(); renderLive(); renderSyncTime();
   renderAgentBoard();
 }
 // ---------- agent-wise report ----------
@@ -763,7 +902,7 @@ function setAgentFilter(s, jump){
   agentFilter = s; openAgent = null; reasonFilter = '';
   document.querySelectorAll('#agentSeg button').forEach((b,i)=>b.classList.toggle('active', i===s+1));
   renderAgentBoard();
-  if(jump) document.getElementById('agentBoard').scrollIntoView({behavior:'smooth'});
+  if(jump) goPage('agents');
 }
 function toggleAgent(i){
   const k = boardView[i] && boardView[i].name.toLowerCase();
@@ -772,9 +911,10 @@ function toggleAgent(i){
 }
 function openShip(t){
   // fill the last 4 digits and show the full result card
+  goPage('track');
   const d = String(t).slice(-4);
   pins.forEach((p,i)=>{ p.value = d[i]||''; });
-  checkEmp();
+  checkEmp(String(t));
   document.getElementById('empResult').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function renderAgentBoard(){
@@ -823,6 +963,7 @@ function renderAgentBoard(){
         <div class="ag-info">
           <p class="ag-name">${esc(a.name)}</p>
           <p class="ag-pct">${ratePct(a.c)}% delivered${trendTag(ratePct(a.c), agentPrev(prev, a))} ${open?'▴':'▾'}</p>
+          ${agBk(a)}
         </div>
         <div class="mini">${[['OFD',0],['Und',1],['Del',2]].map(([l,k])=>`<div class="st"><b>${a.c[k]}</b><div class="col" style="height:${Math.max(6, Math.round(a.c[k]/mxc*36))}px;background:${COL[k]};animation-delay:${k*0.07}s"></div><span>${l}</span></div>`).join('')}</div>
       </div>
@@ -830,6 +971,29 @@ function renderAgentBoard(){
     </div>`;
   }).join('') || '<p class="sub">No agents found.</p>';
   if(html !== lastBoardHtml){ box.innerHTML = html; lastBoardHtml = html; }
+  renderPinBoard();
+}
+// ---------- agent wise pincode assigned ----------
+let lastPinHtml = '';
+function renderPinBoard(){
+  const box = document.getElementById('pinBoardList');
+  if(!box) return;
+  const all = agentStats().sort((a,b)=>a.name.localeCompare(b.name));
+  const allPins = new Set();
+  const html = all.map(a=>{
+    const m = {};
+    a.list.forEach(({e,s})=>{
+      const p = String(e.pincode||'').trim(); if(!p) return;
+      allPins.add(p);
+      const r = m[p] || (m[p] = {t:0, po:0, pc:0});
+      r.t++; if(s<2){ r.po++; if(crBucket(e)===1) r.pc++; }
+    });
+    const pins = Object.entries(m).sort((x,y)=>y[1].t-x[1].t || x[0].localeCompare(y[0]));
+    const chips = pins.map(([p,r])=>`<div class="pc-chip"><b class="pc-pn">${esc(p)}</b><div class="pc-mt"><span class="po">Pending OFD <b>${r.po}</b></span><span class="pcp">Pending CPD <b>${r.pc}</b></span><span class="pt">Total OFD <b>${r.t}</b></span></div></div>`).join('') || '<span class="pc-none">No pincode</span>';
+    return `<div class="pc-ag"><div class="pc-top"><p class="pc-name">${esc(a.name)}</p><span class="pc-cnt">${pins.length} pincode${pins.length===1?'':'s'}</span></div><div class="pc-chips">${chips}</div></div>`;
+  }).join('') || '<p class="sub">No agents found.</p>';
+  document.getElementById('pinSub').textContent = `${all.length} agents, ${allPins.size} pincodes assigned.`;
+  if(html !== lastPinHtml){ box.innerHTML = html; lastPinHtml = html; }
 }
 function pendingText(a){
   const P = a.list.filter(x=>x.s<2);
@@ -839,7 +1003,7 @@ function pendingText(a){
   }).join('\n') + '\nPlease update karo.';
 }
 function crBucket(e){
-  const m = String(e.cpdDate||'').toUpperCase().match(/\b(EOB|CPD|FDD)\b/);
+  const m = String((e.bucket||'') + ' ' + (e.cpdDate||'')).toUpperCase().match(/\b(EOB|CPD|FDD)\b/);
   if(m) return ['EOB','CPD','FDD'].indexOf(m[1]);
   const d = parseDate(e.cpdDate);
   if(!d) return 3;
@@ -872,8 +1036,53 @@ function renderConvReport(){
   const g = `grid-template-columns:minmax(64px,1.3fr) repeat(${cols.length+1},1fr)`;
   const cell = (v,i) => `<span${i===1 ? ' class="p"' : ''}>${v || '–'}</span>`;
   const mx = reasons.length ? `<div class="cr-row"><div class="cr-top"><div><b class="cr-name">Undelivered</b><span class="cr-tag">Reason wise · ${cols.map(i=>B[i][0]).join(' / ')}</span></div><div class="cr-cv"><b class="cr-pct bad">${all[1]}</b><small>undelivered</small></div></div><div class="cr-mx"><div class="cr-mr cr-mh" style="${g}"><span>Reason</span>${cols.map(i=>`<span${i===1 ? ' class="p"' : ''}>${B[i][0]}</span>`).join('')}<span>Total</span></div>${reasons.map(k=>`<div class="cr-mr" style="${g}"><span class="cr-rn">${esc(k)}</span>${cols.map(i=>cell(rc[i][k],i)).join('')}<span class="t">${rt(k)}</span></div>`).join('')}<div class="cr-mr cr-mf" style="${g}"><span>Total</span>${cols.map(i=>cell(c[i][1],i)).join('')}<span class="t">${all[1]}</span></div></div></div>` : '';
-  const h = B.map((b,i)=> (i<3 || sum(c[i])) ? row(b[0], b[1], c[i]) : '').join('') + row('Total', 'All shipments', all, true) + mx;
+  const h = B.map((b,i)=> (i<3 || sum(c[i])) ? row(b[0], b[1], c[i]) : '').join('') + row('Total', 'All shipments', all, true) + mx + dataCheck();
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+}
+const BK = ['EOB','CPD','FDD','Other'];
+const ld = (k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
+const sv = (k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+function dataCheck(){
+  const iss = [], ids = {}, unk = {};
+  let noAgent = 0, noStatus = 0, noBucket = 0, dup = 0;
+  employees.forEach(e=>{
+    const t = String(e.trackingId); if(ids[t]) dup++; ids[t] = 1;
+    if(!String(e.agentName||'').trim()) noAgent++;
+    const st = String(e.currentStatus||'').trim();
+    if(!st) noStatus++; else if(getStage(st)===0 && !/ofd|out\s*for/i.test(st)) unk[st] = (unk[st]||0) + 1;
+    if(crBucket(e)===3) noBucket++;
+  });
+  if(dup) iss.push(dup + ' duplicate tracking IDs');
+  if(noAgent) iss.push(noAgent + ' rows without agent');
+  if(noStatus) iss.push(noStatus + ' rows without status');
+  if(noBucket) iss.push(noBucket + ' rows without EOB/CPD/FDD or date');
+  const u = Object.entries(unk).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>k + ' (' + v + ')');
+  if(u.length) iss.push('unknown status counted as OFD: ' + u.join(', '));
+  return iss.length ? `<div class="dc bad">⚠ Data check: ${iss.map(esc).join(' · ')}</div>` : '<div class="dc">✅ Data check: all clean</div>';
+}
+let lvLim = 15;
+function renderLive(){
+  const box = document.getElementById('liveBox'); if(!box) return;
+  const U = employees.filter(e=>getStage(e.currentStatus)===1);
+  const seen = ld('fb_undel_seen', null), first = !seen, st = seen || {}, now = Date.now(), cur = {};
+  U.forEach(e=>{ const t = String(e.trackingId); cur[t] = (t in st) ? st[t] : (first ? 0 : now); });
+  if(first || JSON.stringify(cur) !== JSON.stringify(st)) sv('fb_undel_seen', cur);
+  const ago = ts => { if(!ts) return 'earlier'; const m = Math.round((now-ts)/60000); return m<1 ? 'just now' : m<60 ? m + ' min ago' : Math.round(m/60) + ' h ago'; };
+  const view = U.map(e=>({e, ts:cur[String(e.trackingId)]})).sort((x,y)=>y.ts-x.ts || crBucket(x.e)-crBucket(y.e));
+  document.getElementById('liveCount').textContent = U.length;
+  const items = view.slice(0,lvLim).map(({e,ts})=>{
+    const fresh = ts && now-ts < 30*60000;
+    return `<div class="lv-item${fresh ? ' new' : ''}"><div class="lv-top"><span>${fresh ? '<b class="lv-new">NEW</b>' : ''}${tidH(e)}</span><span class="lv-bk">${BK[crBucket(e)]}</span></div><div class="lv-name">${esc(e.agentName)} · Pincode ${esc(e.pincode || '—')}</div><div class="lv-rs"><span>Update: <b>${esc(e.updateReason || e.currentStatus)}</b></span><span class="lv-un">Undel: <b>${esc(e.undelReason || reasonCode(e.currentStatus))}</b></span></div><div class="lv-ago">${ago(ts)}</div></div>`;
+  }).join('');
+  const more = view.length>lvLim ? `<button class="btn btn-secondary" style="width:100%;margin-top:10px" onclick="lvLim+=15;renderLive()">Show more (${view.length-lvLim} left)</button>` : '';
+  const h = (items || '<p class="cr-tag">No undelivered shipments right now.</p>') + more;
+  if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
+}
+function agBk(a){
+  let t = 0, u = 0, d = 0;
+  a.list.forEach(({e,s})=>{ if(crBucket(e)===1){ t++; if(s===1) u++; else if(s===2) d++; } });
+  const pend = t - d;
+  return `<div class="ag-cpd"><span>Total CPD: <b>${t}</b></span><span class="${pend ? 'p' : ''}">Pending CPD: <b>${pend}</b></span><span class="${u ? 'r' : ''}">Total Undel CPD: <b>${u}</b></span></div>`;
 }
 function renderHubBar(){
   const box = document.getElementById('hubBar');
@@ -950,41 +1159,36 @@ function toggleForm(){ document.getElementById('addForm').classList.toggle('coll
 function renderList(){
   document.getElementById('totalCount').textContent = employees.length;
   const q = (document.getElementById('searchBox').value||'').toLowerCase();
-  const filtered = employees.filter(e => FIELDS.some(f=>String(e[f]||'').toLowerCase().includes(q)));
-  document.getElementById('empList').innerHTML = filtered.map((e,i)=>`
-    <div class="emp-item" style="animation-delay:${i*0.04}s">
-      <h3>${esc(e.agentName)}</h3>
-      <p>Tracking ID: ${tidH(e)}</p>
-      <p>Order Id: ${esc(e.orderId)}</p>
-      <p>CPD Date: ${esc(e.cpdDate)}</p>
-      <p>Attempts: ${esc(e.attempts)}</p>
-      <p>Current Status: ${esc(e.currentStatus)}</p>
-      <p>CX No: ${esc(e.cxNo)}</p>
-      <p>Pincode: ${esc(e.pincode||'')}</p>
-      <p>Profile ID: ${esc(e.profileId||'')}</p>
-      <p>Item Description: ${esc(e.itemDesc)}</p>
-      <p>Agent No: ${esc(e.agentNo||'')}</p>
-    </div>`).join('') || '<p class="sub">No matching records.</p>';
+  const f = employees.filter(e => FIELDS.some(k=>String(e[k]||'').toLowerCase().includes(q)));
+  const L = [['trackingId','Tracking ID'],['orderId','Order Id'],['cpdDate','CPD Date'],['bucket','Bucket'],['attempts','Attempts'],['currentStatus','Current Status'],['cxNo','CX No'],['pincode','Pincode'],['profileId','Profile ID'],['itemDesc','Item Description'],['agentNo','Agent No']];
+  const html = f.slice(0,listLimit).map((e,i)=>{
+    const k = employees.indexOf(e);
+    const acts = e._local ? `<div class="row" style="margin:8px 0 0"><button class="btn btn-secondary" onclick="editEmp(${k})">✏️ Edit</button><button class="btn btn-secondary" onclick="delEmp(${k})">🗑️ Delete</button></div>` : '<p class="sub" style="margin:6px 0 0">🔒 From the sheet — edit it there</p>';
+    return `<div class="emp-item" style="animation-delay:${Math.min(i,12)*0.04}s"><h3>${esc(e.agentName)}</h3>${L.filter(([key])=>key!=='bucket'||e.bucket).map(([key,label])=>`<p>${label}: ${key==='trackingId' ? tidH(e) : esc(e[key])}</p>`).join('')}${acts}</div>`;
+  }).join('') + (f.length>listLimit ? `<button class="btn btn-secondary" style="width:100%" onclick="listLimit+=50;renderList()">Show more (${f.length-listLimit} left)</button>` : '');
+  document.getElementById('empList').innerHTML = html || '<p class="sub">No matching records.</p>';
+}
+const FORM = {fId:'trackingId',fName:'agentName',fOrder:'orderId',fCpd:'cpdDate',fAttempts:'attempts',fStatus:'currentStatus',fCx:'cxNo',fPincode:'pincode',fProfileId:'profileId',fDesc:'itemDesc',fAgentNo:'agentNo'};
+let listLimit = 50;
+function mergeIn(rows){
+  const m = new Map(employees.map(e=>[String(e.trackingId), e]));
+  rows.forEach(r=>m.set(String(r.trackingId), Object.assign(r,{_local:true})));
+  employees = Array.from(m.values());
 }
 function addEmp(){
-  const id = document.getElementById('fId').value.trim();
-  if(!id) return;
-  employees.push({
-    trackingId:id,
-    agentName:document.getElementById('fName').value,
-    orderId:document.getElementById('fOrder').value,
-    cpdDate:document.getElementById('fCpd').value,
-    attempts:document.getElementById('fAttempts').value,
-    currentStatus:document.getElementById('fStatus').value,
-    cxNo:document.getElementById('fCx').value,
-    pincode:document.getElementById('fPincode').value,
-    profileId:document.getElementById('fProfileId').value,
-    agentNo:document.getElementById('fAgentNo').value,
-    itemDesc:document.getElementById('fDesc').value
-  });
-  saveData(); renderList();
-  ['fId','fName','fOrder','fCpd','fAttempts','fStatus','fCx','fPincode','fProfileId','fDesc','fAgentNo'].forEach(id=>document.getElementById(id).value='');
+  const rec = {};
+  Object.entries(FORM).forEach(([i,f])=>rec[f] = document.getElementById(i).value.trim());
+  if(!rec.trackingId) return;
+  mergeIn([rec]); saveData(); renderList();
+  Object.keys(FORM).forEach(i=>document.getElementById(i).value='');
 }
+function editEmp(k){
+  const e = employees[k]; if(!e) return;
+  Object.entries(FORM).forEach(([i,f])=>document.getElementById(i).value = e[f]||'');
+  const form = document.getElementById('addForm') || document.getElementById('fId');
+  if(form.classList) form.classList.remove('collapsed'); form.scrollIntoView({behavior:'smooth'});
+}
+function delEmp(k){ if(!confirm('Delete this shipment?')) return; employees.splice(k,1); saveData(); renderList(); }
 function exportCSV(){
   const header = 'Tracking ID,Agent Name,Order Id,CPD Date,Attempts,Current Status,CX No,Item Description,Pincode,Profile ID,Agent No';
   const csv = header + '\n' + employees.map(e=>FIELDS.map(f=>`"${String(e[f]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -1008,21 +1212,32 @@ function parseCSVLine(line){
   out.push(cur);
   return out.map(s=>s.trim());
 }
+function parseCSVRows(t){
+  const rows = []; let row = [], cur = '', q = false;
+  for(let i=0;i<t.length;i++){
+    const c = t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){ cur+='"'; i++; } else q = false; } else cur += c; }
+    else if(c==='"') q = true;
+    else if(c===','){ row.push(cur); cur = ''; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r' && t[i+1]==='\n') i++; row.push(cur); cur = ''; rows.push(row); row = []; }
+    else cur += c;
+  }
+  row.push(cur); rows.push(row);
+  return rows.map(r=>r.map(x=>x.trim())).filter(r=>r.some(Boolean));
+}
+const HEAD_MAP = {trackingid:'trackingId',agentname:'agentName',agent:'agentName',orderid:'orderId',cpddate:'cpdDate',cpd:'cpdDate',attempts:'attempts',currentstatus:'currentStatus',status:'currentStatus',cxno:'cxNo',cx:'cxNo',itemdescription:'itemDesc',itemdesc:'itemDesc',item:'itemDesc',pincode:'pincode',profileid:'profileId',bucket:'bucket',agentno:'agentNo',updatereason:'updateReason',updatedreason:'updateReason',undelreason:'undelReason',undeliveredreason:'undelReason'};
 function parseCSVText(text){
-  const lines = text.split('\n').map(l=>l.replace(/\r$/,'')).filter(l=>l.trim());
-  const rows = [];
-  lines.forEach((line,idx)=>{
-    if(idx===0 && line.toLowerCase().includes('tracking')) return;
-    const p = parseCSVLine(line);
-    if(p.length>=8) rows.push({trackingId:p[0],agentName:p[1],orderId:p[2],cpdDate:p[3],attempts:p[4],currentStatus:p[5],cxNo:p[6],itemDesc:p[7]||'',pincode:p[8]||'',profileId:p[9]||'',agentNo:p[10]||''});
-  });
-  return rows;
+  const rows = parseCSVRows(text); if(!rows.length) return [];
+  const keys = rows[0].map(h=>HEAD_MAP[h.toLowerCase().replace(/[^a-z0-9]/g,'')]);
+  const hasHead = keys.includes('trackingId');
+  const cols = hasHead ? keys : FIELDS;
+  return rows.slice(hasHead?1:0).filter(r=>hasHead || r.length>=8).map(r=>{ const o = {}; cols.forEach((k,i)=>{ if(k) o[k] = r[i]||''; }); return o; }).filter(o=>o.trackingId);
 }
 function importCSV(event){
   const file = event.target.files[0]; if(!file) return;
   const reader = new FileReader();
   reader.onload = e=>{
-    employees = employees.concat(parseCSVText(e.target.result));
+    mergeIn(parseCSVText(e.target.result)); event.target.value = '';
     saveData(); renderList();
   };
   reader.readAsText(file);
@@ -1031,11 +1246,38 @@ const ROAST_LINES = [
   n => `Ye kya gunda banega re ${n}?`,
   n => `Aaj pura performance ${n} akele leke dubega, tere mein dum nahi hai kya?`,
   n => `${n} bhai, itna OFD dekh ke customer bhi thak gaya!`,
-  n => `Arey ${n}, speed badha de warna hub incharge ki daant padegi!`,
   n => `${n} ka OFD count dekh ke lagta hai chhutti pe tha kya?`,
   n => `Sabse zyada pending ${n} ke naam — record banane ka shauk hai kya?`,
-  n => `${n}, delivery kam aur bahane zyada ho rahe hain lagta hai!`
+  n => `${n}, delivery kam aur bahane zyada ho rahe hain lagta hai!`,
+  n => `Ka ho ${n} babua, aaj delivery kar rahe ho ya gaon ghoomne nikle ho?`,
+  n => `${n}, ee pending dekh ke to customer ka sabar bhi haath jodke baith gaya!`,
+  n => `Arre ${n}, parcel ko ghar ka darwaza dikhao, gaadi mein hi sula ke rakhoge ka?`,
+  n => `${n} bhaiya, GPS bhi bol raha hai — "ee banda kahaan ghoom raha hai?"`,
+  n => `Kahe re ${n}, aaj chai-paan mein hi poora route khatam kar diya ka?`,
+  n => `${n} ka OFD dekh ke lagta hai parcel ko bhi aaram ka shauk lag gaya!`,
+  n => `Ee ${n} ka speed dekh ke kachhua bhi bole — "bhaiya, thoda dheere!"`,
+  n => `Ka ${n}, aaj parcel ghar ghar pahunchana hai ya sirf photo khichwana hai?`,
+  n => `${n} babu, ee OFD ka pahaad dekh ke to Himalaya bhi sharma gaya!`,
+  n => `Arre ${n}, customer phone kar kar ke thak gaya, ab to uthao delivery ka jhanda!`,
+  n => `${n}, pending ki list itni lambi — ee list hai ya Ramayan?`,
+  n => `Ee ${n} to aaj delivery se jyada bahane ka record banayega!`,
+  n => `${n} ji, bike mein petrol hai na? Ya aaj bhi dhakka maar ke chala rahe ho?`,
+  n => `Ka bol rahe ho ${n} — "bas ek hi gali bachi hai"? Pichhle ghante se yehi sun rahe hain!`,
+  n => `${n} ka OFD aaj Everest chadh gaya hai, ab utarne ka time aa gaya!`,
+  n => `Parcel bechara darwaze pe aankhein bichhaye baitha hai, ${n} bhaiya jaldi pahuncho!`,
+  n => `Hamar ${n} to aaj OFD ke raja ban gaye — par delivery ke nahi, pending ke!`,
+  n => `${n}, ee scooter hai ya bailgaadi? Customer to pooch raha hai!`,
+  n => `Ka ${n}, sab customers ko "kal aana" ka board lagwa diye ho ka?`,
+  n => `${n} babua, mehnat ka phal meetha hota hai — par pehle parcel to pahunchao!`,
+  n => `Arre ${n}, ee kaun si gali mein ghus gaye? Delivery ka rasta seedha hai bhaiya!`,
+  n => `${n}, pending ka dher dekh ke to dhaan ka khet bhi sharma jaaye!`,
+  n => `Aaj ka "Pending Ratan" award ${n} ko jaata hai — taaliyan nahi bajengi!`,
+  n => `${n}, parcel ko bhi pata chal gaya — "mera delivery wala chhutti mod mein hai!"`,
+  n => `Ka ho ${n}, WhatsApp status daalne se parcel nahi pahunchta, pahunchane se pahunchta hai!`,
+  n => `${n} bhaiya, ek parcel chhodne mein itna time? Dil bada karo, speed bhi bada karo!`
 ];
+let lastRoast = -1;
+function pickRoast(){ let k; do{ k = Math.floor(Math.random()*ROAST_LINES.length); }while(k===lastRoast && ROAST_LINES.length>1); lastRoast = k; return ROAST_LINES[k]; }
 function getTopOFDAgents(limit){
   const counts = {};
   employees.forEach(e=>{
@@ -1056,8 +1298,11 @@ function updateAlertBanner(){
   const i = roastIndex % tops.length;
   const current = tops[i];
   roastIndex++;
-  const line = ROAST_LINES[Math.floor(Math.random()*ROAST_LINES.length)](current.name);
-  banner.querySelector('.alert-text').textContent = `#${i+1} — ${line} (${current.count} OFD pending)`;
+  const t = banner.querySelector('.alert-text');
+  t.textContent = pickRoast()(current.name);
+  banner.querySelector('.al-rank').textContent = `#${i+1}`;
+  banner.querySelector('.al-cnt b').textContent = current.count;
+  t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
 }
 const PRAISE_LINES = [
   n => `${n} aaj top pe hai — delivery machine ban gaya hai!`,
@@ -1102,7 +1347,8 @@ async function autoLoadFromSheet(){
     const text = await res.text();
     const rows = parseCSVText(text);
     if(rows.length){
-      employees = rows;
+      const ids = new Set(rows.map(r=>String(r.trackingId)));
+      employees = rows.concat(employees.filter(e=>e._local && !ids.has(String(e.trackingId))));
       saveData(); renderOverview();
       if(document.getElementById('adminPanel').classList.contains('active')) renderList();
       setSyncStatus(true); lastSync = Date.now(); renderSyncTime(); saveSnapshot();
@@ -1140,10 +1386,14 @@ window.addEventListener('load', ()=>{
     s.style.cssText = `left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s`;
     starBox.appendChild(s);
   }
-  setTimeout(()=>{
-    document.getElementById('splash').classList.add('hidden');
-    document.getElementById('app').classList.add('show');
-  }, 5000);
+  let last = 0;
+  try{ last = +localStorage.getItem('fb_splash')||0; localStorage.setItem('fb_splash', Date.now()); }catch(e){}
+  let splashDone = false;
+  const hideSplash = ()=>{ if(splashDone) return; splashDone = true; document.getElementById('splash').classList.add('hidden'); document.getElementById('app').classList.add('show'); };
+  // App opens only after the splash (incl. signature) has fully played
+  const sxInk = document.querySelector('.sx-ink');
+  if(sxInk) sxInk.addEventListener('animationend', e=>{ if(e.animationName === 'sxGlint') setTimeout(hideSplash, 800); });
+  setTimeout(hideSplash, 11000); // safety fallback
   autoLoadFromSheet();
   setInterval(autoLoadFromSheet, 60000);
   renderOverview();
