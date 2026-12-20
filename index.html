@@ -299,21 +299,40 @@ button.hrow:active .hfill{transform:translateY(2px)}
 @media(prefers-reduced-motion:reduce){.hfill,.hfill::after{animation:none!important}}
 /* conversion report */
 .cr-sub{font-size:12px;font-weight:700;color:var(--muted);margin:2px 0 14px}
-.cr-row+.cr-row{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.cr-row{padding:12px;border-radius:14px;background:rgba(60,50,30,.05);border:1px solid var(--border)}
+.cr-row+.cr-row{margin-top:10px}
+.cr-row.cr-total{background:rgba(60,50,30,.12)}
 .cr-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.cr-name{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:17px;font-weight:800;color:var(--text)}
-.cr-tag{font-size:12px;font-weight:700;color:var(--muted);margin-left:8px}
-.cr-pct{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:26px;font-weight:800;line-height:1;color:var(--ok)}
-.cr-track{height:10px;margin:8px 0;border-radius:999px;background:#D9D4CA;box-shadow:inset 0 2px 3px rgba(60,50,30,.35);overflow:hidden}
-.cr-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),#2FB67C;animation:hGrow .8s cubic-bezier(.2,.9,.25,1) both}
-.cr-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-weight:700;color:var(--muted)}
-.cr-meta b{color:var(--text);font-weight:800}
-.cr-row.cr-total{margin-top:14px;padding:12px;border:0;border-radius:12px;background:rgba(60,50,30,.07)}
-@media(prefers-reduced-motion:reduce){.cr-track i{animation:none!important}}
+.cr-name{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:18px;font-weight:800;color:var(--text)}
+.cr-tag{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.cr-cv{text-align:right}
+.cr-pct{display:block;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:28px;font-weight:800;line-height:1;color:var(--ok)}
+.cr-cv small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.cr-track{display:flex;height:12px;margin:10px 0;border-radius:999px;background:#D9D4CA;box-shadow:inset 0 2px 3px rgba(60,50,30,.35);overflow:hidden}
+.cr-track i{display:block;height:100%;animation:hGrow .8s cubic-bezier(.2,.9,.25,1) both}
+.cr-track i.d{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),#2FB67C}
+.cr-track i.o{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),#F2A41F}
+.cr-track i.u{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),#E5484D}
+.cr-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-weight:700;color:var(--muted)}
+.cr-leg+.cr-leg{margin-top:4px}
+.cr-leg span[style]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.cr-leg b{color:var(--text);font-weight:800}
 .cr-rc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cr-rc em{flex-basis:100%;font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
 .cr-rc span{padding:3px 10px;border-radius:999px;background:rgba(180,35,24,.1);color:var(--danger);font-size:12px;font-weight:700}
 .cr-rc span b{font-weight:800}
+@media(prefers-reduced-motion:reduce){.cr-track i{animation:none!important}}
+.cr-pct.bad{color:var(--danger)}
+.cr-mx{margin-top:10px}
+.cr-mr{display:grid;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+.cr-mr>span:first-child{text-align:left}
+.cr-mh{border-top:0;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.cr-rn{color:var(--text);font-weight:800}
+.cr-mr .p{color:var(--danger);font-weight:800}
+.cr-mr .t{color:var(--text);font-weight:800}
+.cr-mf{border-top:2px solid var(--border);color:var(--text);font-weight:800}
+.tid-red{color:var(--danger)!important;-webkit-text-fill-color:var(--danger)!important;font-weight:800}
+#convReport{margin-top:12px}
 /* agent cards */
 .ag{background:linear-gradient(165deg,#FCFAF7,#E3DED5);border:0;border-radius:22px;box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 18px 22px -14px rgba(60,50,30,.5)}
 .ag-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:104px;box-sizing:border-box;padding:12px 14px 10px 16px}
@@ -411,7 +430,7 @@ button.hrow:active .hfill{transform:translateY(2px)}
         <div id="agentResults" style="margin-top:12px"></div>
       </div>
       <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
-      <div class="card" id="convCard"><h2>Conversion Report</h2><p class="cr-sub" id="crSub">EOB = past promise date · CPD = yesterday (data day) · FDD = after</p><div id="convReport"></div></div>
+      <div class="card" id="convCard"><h2>Conversion Report</h2><div id="convReport"></div></div>
       <div class="card" id="agentBoard">
         <h2>Agent-wise Report</h2>
         <p class="sub" id="boardSub">Loading...</p>
@@ -631,7 +650,7 @@ function checkEmp(){
           <h3>${esc(emp.agentName)}</h3>
           <span class="badge ${badgeClass(emp.currentStatus)}">${esc(emp.currentStatus)}</span>
         </div>
-        <div class="tid">${esc(emp.trackingId)}</div>
+        <div class="tid">${tidH(emp)}</div>
       </div>
       <div class="eta-badge">📅 Expected: <b>${esc(emp.cpdDate || 'N/A')}</b></div>
       ${slaHtml}
@@ -668,7 +687,7 @@ function searchByAgent(){
   box.innerHTML = matches.map((e,i)=>`
     <div class="emp-item" style="animation-delay:${i*0.04}s">
       <h3>${esc(e.agentName)}</h3>
-      <p>Tracking ID: ${esc(e.trackingId)}</p>
+      <p>Tracking ID: ${tidH(e)}</p>
       <p>Status: ${esc(e.currentStatus)}</p>
       <p>Item: ${esc(e.itemDesc)}</p>
     </div>`).join('');
@@ -795,7 +814,7 @@ function renderAgentBoard(){
     const ships = open ? a.ships.map(({e,s})=>{
       const d = getPendingDays(e.cpdDate);
       const note = (s===1 && d>0 ? d+'d pending' : '');
-      return `<div class="ag-ship"><span data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><i class="dot d${s}"></i>${esc(e.trackingId)}<small>${esc(e.currentStatus)}</small>${note ? `<em>${note}</em>` : ''}</span>${e.cxNo ? `<a href="tel:${esc(e.cxNo)}">📞</a>` : ''}</div>`;
+      return `<div class="ag-ship"><span data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><i class="dot d${s}"></i>${tidH(e)}<small>${esc(e.currentStatus)}</small>${note ? `<em>${note}</em>` : ''}</span>${e.cxNo ? `<a href="tel:${esc(e.cxNo)}">📞</a>` : ''}</div>`;
     }).join('') : '';
     const wa = a.phone ? `https://wa.me/${a.phone.replace(/\D/g,'').replace(/^(\d{10})$/,'91$1')}${pend(a) ? '?text='+encodeURIComponent(pendingText(a)) : ''}` : '';
     const act = a.phone ? `<div class="ag-act"><a class="btn btn-secondary" href="tel:${esc(a.phone)}">📞 Call</a><a class="btn btn-secondary" href="${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a></div>` : '';
@@ -819,30 +838,41 @@ function pendingText(a){
     return `- ${e.trackingId} (${s===0 ? 'OFD' : 'Undelivered'}${s===1 && d>0 ? ', '+d+'d pending' : ''})`;
   }).join('\n') + '\nPlease update karo.';
 }
+function crBucket(e){
+  const m = String(e.cpdDate||'').toUpperCase().match(/\b(EOB|CPD|FDD)\b/);
+  if(m) return ['EOB','CPD','FDD'].indexOf(m[1]);
+  const d = parseDate(e.cpdDate);
+  if(!d) return 3;
+  const n = new Date(), ref = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+  return d<ref ? 0 : d>ref ? 2 : 1;
+}
+function tidH(e){ const t = esc(e.trackingId); return crBucket(e)===1 ? `<b class="tid-red">${t}</b>` : t; }
 function renderConvReport(){
   const box = document.getElementById('convReport');
   if(!box) return;
-  // data is updated as of yesterday, so yesterday's promise date counts as CPD
-  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
-  const ref = today.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
-  const sub = document.getElementById('crSub');
-  if(sub) sub.textContent = 'CPD = ' + ref + ' (yesterday, data day) · EOB = before · FDD = after';
-  const B = [['EOB','Before ' + ref],['CPD',ref],['FDD','After ' + ref],['No date','Date missing']];
+  const B = [['EOB','Past promise date'],['CPD','Current promise date'],['FDD','Future promise date'],['Other','Not marked EOB / CPD / FDD']];
   const c = B.map(()=>[0,0,0]), rc = B.map(()=>({}));
   employees.forEach(e=>{
-    const d = parseDate(e.cpdDate), k = !d ? 3 : d<today ? 0 : d>today ? 2 : 1, st = getStage(e.currentStatus);
+    const k = crBucket(e), st = getStage(e.currentStatus);
     c[k][st]++;
     if(st===1){ const r = reasonCode(e.currentStatus); rc[k][r] = (rc[k][r]||0) + 1; }
   });
-  const row = (name, tag, a, r, tot) => {
-    const t = a[0]+a[1]+a[2], cv = t ? Math.round(a[2]/t*100) : 0, ex = t ? Math.round((a[2]+a[0])/t*100) : 0;
-    const chips = Object.entries(r).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span>${esc(k)} <b>${v}</b></span>`).join('');
-    return `<div class="cr-row${tot ? ' cr-total' : ''}"><div class="cr-top"><div><b class="cr-name">${name}</b><span class="cr-tag">${tag}</span></div><b class="cr-pct">${cv}%</b></div><div class="cr-track"><i style="width:${cv}%"></i></div><div class="cr-meta"><span>Total <b>${t}</b></span><span>OFD <b>${a[0]}</b></span><span>Undelivered <b>${a[1]}</b></span><span>Delivered <b>${a[2]}</b></span><span>Expected <b>${ex}%</b></span></div>${chips ? `<div class="cr-rc"><em>Undelivered by reason</em>${chips}</div>` : ''}</div>`;
-  };
-  const all = [0,0,0], allr = {};
+  const all = [0,0,0];
   c.forEach(a=>a.forEach((v,i)=>{ all[i] += v; }));
-  rc.forEach(r=>Object.entries(r).forEach(([k,v])=>{ allr[k] = (allr[k]||0) + v; }));
-  const h = B.map((b,i)=> (i<3 || c[i][0]+c[i][1]+c[i][2]) ? row(b[0], b[1], c[i], rc[i]) : '').join('') + row('Total', 'All shipments', all, allr, true);
+  const sum = a => a[0]+a[1]+a[2], pc = (v,t) => t ? Math.round(v/t*100) : 0, T = sum(all);
+  const row = (name, tag, a, tot) => {
+    const t = sum(a), cv = pc(a[2],t), ex = pc(a[2]+a[0],t);
+    const seg = (v,cl) => v ? `<i class="${cl}" style="width:${v/t*100}%"></i>` : '';
+    return `<div class="cr-row${tot ? ' cr-total' : ''}"><div class="cr-top"><div><b class="cr-name">${name}</b><span class="cr-tag">${tag}</span></div><div class="cr-cv"><b class="cr-pct">${cv}%</b><small>conversion</small></div></div><div class="cr-track">${seg(a[2],'d')}${seg(a[0],'o')}${seg(a[1],'u')}</div><div class="cr-leg"><span style="--c:#2FB67C">Delivered <b>${a[2]}</b></span><span style="--c:#F2A41F">OFD <b>${a[0]}</b></span><span style="--c:#E5484D">Undelivered <b>${a[1]}</b></span></div><div class="cr-leg"><span>Total <b>${t}</b>${tot ? '' : ' · ' + pc(t,T) + '% of all'}</span><span>Expected <b>${ex}%</b></span></div></div>`;
+  };
+  const reasons = Array.from(new Set(rc.flatMap(r=>Object.keys(r))));
+  const rt = k => rc.reduce((n,r)=>n+(r[k]||0), 0);
+  reasons.sort((a,b)=>rt(b)-rt(a));
+  const cols = Object.keys(rc[3]).length ? [0,1,2,3] : [0,1,2];
+  const g = `grid-template-columns:minmax(64px,1.3fr) repeat(${cols.length+1},1fr)`;
+  const cell = (v,i) => `<span${i===1 ? ' class="p"' : ''}>${v || '–'}</span>`;
+  const mx = reasons.length ? `<div class="cr-row"><div class="cr-top"><div><b class="cr-name">Undelivered</b><span class="cr-tag">Reason wise · ${cols.map(i=>B[i][0]).join(' / ')}</span></div><div class="cr-cv"><b class="cr-pct bad">${all[1]}</b><small>undelivered</small></div></div><div class="cr-mx"><div class="cr-mr cr-mh" style="${g}"><span>Reason</span>${cols.map(i=>`<span${i===1 ? ' class="p"' : ''}>${B[i][0]}</span>`).join('')}<span>Total</span></div>${reasons.map(k=>`<div class="cr-mr" style="${g}"><span class="cr-rn">${esc(k)}</span>${cols.map(i=>cell(rc[i][k],i)).join('')}<span class="t">${rt(k)}</span></div>`).join('')}<div class="cr-mr cr-mf" style="${g}"><span>Total</span>${cols.map(i=>cell(c[i][1],i)).join('')}<span class="t">${all[1]}</span></div></div></div>` : '';
+  const h = B.map((b,i)=> (i<3 || sum(c[i])) ? row(b[0], b[1], c[i]) : '').join('') + row('Total', 'All shipments', all, true) + mx;
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
 }
 function renderHubBar(){
@@ -924,7 +954,7 @@ function renderList(){
   document.getElementById('empList').innerHTML = filtered.map((e,i)=>`
     <div class="emp-item" style="animation-delay:${i*0.04}s">
       <h3>${esc(e.agentName)}</h3>
-      <p>Tracking ID: ${esc(e.trackingId)}</p>
+      <p>Tracking ID: ${tidH(e)}</p>
       <p>Order Id: ${esc(e.orderId)}</p>
       <p>CPD Date: ${esc(e.cpdDate)}</p>
       <p>Attempts: ${esc(e.attempts)}</p>
