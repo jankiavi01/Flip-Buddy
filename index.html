@@ -445,9 +445,9 @@ button.hrow:active .hfill{transform:translateY(2px)}
 .pc-mt{display:flex;flex-direction:column;gap:1px;padding-left:9px;border-left:1px solid rgba(138,87,0,.3)}
 .pc-mt span{font-size:9.5px;font-weight:600;line-height:1.3;color:var(--muted);white-space:nowrap}
 .pc-mt b{font-size:10px;font-weight:800;margin-left:2px}
-.pc-mt .po b{color:#8A5700}
-.pc-mt .pcp b{color:#2B44A8}
-.pc-mt .pt b{color:#262B37}
+.pc-mt .pc-ta b{color:#262B37}
+.pc-mt .pc-dl b{color:#17744B}
+.pc-mt .pc-pe b{color:#8A5700}
 .pc-none{font-size:12px;color:var(--muted)}
 /* shame alert */
 #alertBanner{position:relative;overflow:hidden;align-items:stretch;gap:12px;padding:12px 14px 12px 20px;border-radius:18px;background:linear-gradient(120deg,#FFE9E6,#FFF3D6);border:1px solid rgba(229,72,77,.45);box-shadow:0 1px 0 #fff inset,0 3px 0 rgba(180,35,24,.25),0 14px 22px -14px rgba(180,35,24,.55);animation:alertPop .4s ease,alGlow 2.4s ease-in-out infinite}
@@ -985,11 +985,11 @@ function renderPinBoard(){
     a.list.forEach(({e,s})=>{
       const p = String(e.pincode||'').trim(); if(!p) return;
       allPins.add(p);
-      const r = m[p] || (m[p] = {t:0, po:0, pc:0});
-      r.t++; if(s<2){ r.po++; if(crBucket(e)===1) r.pc++; }
+      const r = m[p] || (m[p] = {t:0, d:0});
+      r.t++; if(s===2) r.d++;
     });
     const pins = Object.entries(m).sort((x,y)=>y[1].t-x[1].t || x[0].localeCompare(y[0]));
-    const chips = pins.map(([p,r])=>`<div class="pc-chip"><b class="pc-pn">${esc(p)}</b><div class="pc-mt"><span class="po">Pending OFD <b>${r.po}</b></span><span class="pcp">Pending CPD <b>${r.pc}</b></span><span class="pt">Total OFD <b>${r.t}</b></span></div></div>`).join('') || '<span class="pc-none">No pincode</span>';
+    const chips = pins.map(([p,r])=>`<div class="pc-chip"><b class="pc-pn">${esc(p)}</b><div class="pc-mt"><span class="pc-ta">Total Assigned <b>${r.t}</b></span><span class="pc-dl">Delivered <b>${r.d}</b></span><span class="pc-pe">Pending <b>${r.t - r.d}</b></span></div></div>`).join('') || '<span class="pc-none">No pincode</span>';
     return `<div class="pc-ag"><div class="pc-top"><p class="pc-name">${esc(a.name)}</p><span class="pc-cnt">${pins.length} pincode${pins.length===1?'':'s'}</span></div><div class="pc-chips">${chips}</div></div>`;
   }).join('') || '<p class="sub">No agents found.</p>';
   document.getElementById('pinSub').textContent = `${all.length} agents, ${allPins.size} pincodes assigned.`;
