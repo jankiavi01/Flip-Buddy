@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FLIP-BUDDY</title>
 <meta name="claude:search" content="FLIP-BUDDY is a delivery hub dashboard for Flipkart hub staff. Look up a shipment by the last 4 digits of its tracking ID, see live undelivered shipments, conversion by EOB/CPD/FDD, agent-wise and pincode-wise reports, and tap any number to see the shipments behind it. Syncs from a Google Sheet; light cargo-deck theme with a PIN-protected admin panel.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#E6E2DA">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@500;600&family=Unbounded:wght@500;900&family=Caveat:wght@700&family=Mr+Dafoe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ---------- Design tokens: cargo-deck light theme ---------- */
 :root{
@@ -19,14 +19,178 @@
   color-scheme:light;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:pan-x pan-y}  /* pan/scroll only: no pinch or double-tap zoom */
 body{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:500;background:var(--bg);color:var(--text);height:100%;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:9;background:var(--bg)}
 h1,h2,h3{font-weight:700}
-/* ---------- Splash: 5s animated reveal ---------- */
-#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;background:#0F1218;color:#F4EFE6;transition:opacity .7s ease}
-#splash.hidden{opacity:0;pointer-events:none}
+
+/* ---------- Splash: Cargo-Deck App Open Animation ---------- */
+#splash{
+  position:fixed;inset:0;z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));
+  overflow:hidden;cursor:pointer;
+  background:radial-gradient(circle at 50% 24%,rgba(242,164,31,.14),transparent 54%),linear-gradient(175deg,#1E232E 0%,#11141B 68%,#0B0D12 100%);
+  color:#F4EFE6;
+  transition:transform .65s cubic-bezier(.7,0,.2,1),opacity .55s ease;
+}
+#splash.hidden{transform:translateY(-100%);opacity:0;pointer-events:none}
+#splash::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:calc(10px + env(safe-area-inset-top,0px));
+  background:repeating-linear-gradient(135deg,#F2A41F 0 12px,#14171E 12px 24px);
+  box-shadow:0 2px 10px rgba(0,0,0,.55);z-index:3;
+}
+.sx-floor{
+  position:absolute;left:-20%;right:-20%;bottom:-48px;height:210px;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);
+  background-size:28px 28px;
+  transform:perspective(260px) rotateX(64deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 32%,transparent);
+  mask-image:linear-gradient(to top,#000 32%,transparent);
+  animation:sxGrid 2.6s linear infinite;
+}
+@keyframes sxGrid{from{background-position:0 0}to{background-position:0 28px}}
+.sx-top{
+  position:relative;z-index:2;margin:0;padding:6px 14px;border-radius:999px;
+  background:rgba(242,164,31,.1);border:1px solid rgba(242,164,31,.28);
+  font:700 clamp(8.5px,2.5vw,10.5px)/1 'Unbounded',sans-serif;
+  letter-spacing:2.4px;white-space:nowrap;text-align:center;color:#F6B73E;
+  opacity:0;transform:translateY(-8px);animation:sxFadeIn .5s ease .12s forwards;
+}
+.sx-dock{
+  position:relative;z-index:2;width:96px;height:96px;border-radius:26px;
+  display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(165deg,#252B37,#12151C);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.14),0 4px 0 #07090C,0 18px 28px -12px rgba(0,0,0,.85);
+  opacity:0;transform:scale(.82);animation:sxDockIn .55s cubic-bezier(.2,.9,.25,1) .2s forwards;
+}
+.sx-dock::before{
+  content:"";position:absolute;inset:8px;border-radius:18px;
+  border:1px dashed rgba(242,164,31,.28);pointer-events:none;
+}
+.sx-parcel{
+  width:56px;height:56px;display:block;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));
+  opacity:0;transform:translateY(-32px) scale(.86);
+  animation:sxParcelDrop .65s cubic-bezier(.22,1.35,.4,1) .35s forwards,sxParcelFloat 2.4s ease-in-out 1.05s infinite;
+}
+.sx-laser{
+  position:absolute;left:10px;right:10px;height:3px;top:14px;border-radius:999px;
+  background:#7CF5C0;box-shadow:0 0 14px 4px rgba(124,245,192,.75);
+  opacity:0;animation:sxLaser 1.05s ease-in-out .95s forwards;
+}
+.sx-title{
+  position:relative;z-index:2;display:flex;margin:2px 0 0;
+  font-family:'Unbounded','Bricolage Grotesque',sans-serif;font-weight:900;
+  font-size:clamp(28px,9.6vw,54px);line-height:1;letter-spacing:-1px;color:#F4EFE6;
+}
+.sx-title span{
+  display:inline-block;opacity:0;transform:translateY(-44px) rotate(-8deg);
+  animation:sxDrop .52s cubic-bezier(.25,1.45,.45,1) calc(.42s + var(--i)*.055s) forwards;
+  color:#F4EFE6;text-shadow:0 4px 0 #07090C,0 10px 18px rgba(0,0,0,.6);
+}
+.sx-title span:nth-child(-n+4){color:#F6B73E}
+.sx-title span.dash{color:#7CF5C0}
+.sx-title::after{
+  content:"";position:absolute;top:-8px;bottom:-8px;left:0;width:4px;border-radius:3px;
+  background:#7CF5C0;box-shadow:0 0 16px 4px rgba(124,245,192,.85);
+  opacity:0;animation:sxScan .85s ease-in-out 1.15s forwards;
+}
+.sx-belt-wrap{
+  position:relative;z-index:2;width:min(76vw,290px);
+  display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:2px;
+  opacity:0;animation:sxFadeIn .4s ease .85s forwards;
+}
+.sx-belt{
+  position:relative;width:100%;height:10px;border-radius:999px;
+  background:repeating-linear-gradient(90deg,#2C3240 0 14px,#191D26 14px 28px);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.1);
+  animation:sxBelt .55s linear infinite;
+}
+.sx-fill{
+  position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#E39512,#F6B73E 68%,#7CF5C0);
+  box-shadow:0 0 12px rgba(242,164,31,.65);
+  animation:sxProgress 2.9s cubic-bezier(.25,.7,.3,1) .95s forwards;
+}
+.sx-box{
+  position:absolute;bottom:10px;left:-26px;width:22px;height:17px;border-radius:4px;
+  background:linear-gradient(160deg,#E7B15A,#B67418);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.55);
+  animation:sxRide 2.6s cubic-bezier(.45,.05,.35,1) 1s forwards;
+}
+.sx-box::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(255,255,255,.65)}
+.sx-ticker{
+  font:700 10px/1 'Unbounded',sans-serif;letter-spacing:2px;color:#B8B3A9;text-transform:uppercase;
+}
+/* Riveted 3D Cargo Nameplate: DEVELOPED & DESIGNED BY JANKI */
+.sx-plate{
+  position:relative;z-index:2;margin-top:8px;overflow:hidden;
+  display:flex;align-items:center;gap:12px;
+  padding:11px 16px 11px 22px;border-radius:16px;
+  background:linear-gradient(165deg,#252A36,#14171F 72%,#0E1117);
+  border:1px solid rgba(242,164,31,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 0 #07090C,0 16px 26px -12px rgba(0,0,0,.9);
+  opacity:0;transform:translateY(14px) scale(.94);
+  animation:sxPlateIn .55s cubic-bezier(.2,1.15,.35,1) 1.55s forwards;
+}
+.sx-plate::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:7px;
+  background:repeating-linear-gradient(135deg,#F2A41F 0 6px,#15181F 6px 12px);
+}
+.sx-plate::after{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;
+  background:linear-gradient(115deg,transparent,rgba(255,240,200,.26),transparent);
+  transform:translateX(-160%) skewX(-20deg);
+  animation:sxSheen 1.2s ease 2.25s forwards;
+}
+.sx-rv{
+  position:absolute;width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#687082,#1A1E28);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.15);
+}
+.sx-rv.tl{top:6px;left:12px}.sx-rv.tr{top:6px;right:7px}
+.sx-rv.bl{bottom:6px;left:12px}.sx-rv.br{bottom:6px;right:7px}
+.sx-pl-left{display:flex;flex-direction:column;gap:3px;text-align:left}
+.sx-pl-lbl{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 8.5px/1 'Unbounded',sans-serif;letter-spacing:1.8px;color:#9CA3B2;text-transform:uppercase;
+}
+.sx-pl-dot{
+  width:6px;height:6px;border-radius:50%;background:#7CF5C0;
+  box-shadow:0 0 8px #7CF5C0;flex:none;
+}
+.sx-pl-name{
+  font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:21px;line-height:1.05;letter-spacing:1.6px;
+  background:linear-gradient(180deg,#FFE49E 0%,#F6B73E 52%,#C97D0C 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.85));
+}
+.sx-pl-tag{
+  padding:5px 9px;border-radius:10px;
+  background:rgba(242,164,31,.12);border:1px solid rgba(242,164,31,.3);
+  font:700 8.5px/1.2 'Unbounded',sans-serif;letter-spacing:1px;color:#F6B73E;
+  text-transform:uppercase;white-space:nowrap;
+}
+.sx-skip{
+  position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2;
+  font-size:11px;font-weight:600;color:rgba(244,239,230,.42);letter-spacing:.4px;
+  opacity:0;animation:sxFadeIn .5s ease 1.4s forwards;
+}
+@keyframes sxFadeIn{to{opacity:1;transform:none}}
+@keyframes sxDockIn{to{opacity:1;transform:scale(1)}}
+@keyframes sxParcelDrop{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sxParcelFloat{50%{transform:translateY(-4px)}}
+@keyframes sxLaser{0%{top:14px;opacity:0}15%{opacity:1}50%{top:78px;opacity:1}85%{top:14px;opacity:1}100%{top:14px;opacity:0}}
+@keyframes sxDrop{to{opacity:1;transform:none}}
+@keyframes sxScan{0%{left:0;opacity:1}90%{opacity:1}100%{left:calc(100% - 4px);opacity:0}}
+@keyframes sxBelt{to{background-position:28px 0}}
+@keyframes sxProgress{to{width:100%}}
+@keyframes sxRide{to{left:calc(100% + 10px)}}
+@keyframes sxPlateIn{to{opacity:1;transform:none}}
+@keyframes sxSheen{to{transform:translateX(280%) skewX(-20deg)}}
+
 /* ---------- App shell ---------- */
 #app{position:relative;z-index:1;display:none;min-height:100%;padding:18px 16px 110px}
 #app.show{display:block;animation:appIn .6s ease}
@@ -219,7 +383,7 @@ button.hrow:active .hfill{transform:translateY(2px)}
 .hub .lbl,.hub .tr,.hub .meta,.hub .reason{font-weight:700}
 @keyframes hGrow{from{width:0}}
 @keyframes hShine{from{transform:translateX(-130%)}to{transform:translateX(230%)}}
-@media(prefers-reduced-motion:reduce){.hfill,.hfill::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.hfill,.hfill::after,.sx-floor,.sx-parcel,.sx-belt{animation:none!important}}
 /* conversion report */
 .cr-row{padding:12px;border-radius:14px;background:rgba(60,50,30,.05);border:1px solid var(--border)}
 .cr-row+.cr-row{margin-top:10px}
@@ -255,35 +419,6 @@ button.hrow:active .hfill{transform:translateY(2px)}
 .cr-leg b.r{color:var(--danger);font-weight:800}
 .dc{margin-top:12px;font-size:12px;font-weight:700;color:var(--muted)}
 .dc.bad{color:var(--danger)}
-/* splash v2 */
-#splash::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(242,164,31,.08) 0 14px,transparent 14px 28px)}
-.sx-top{position:relative;margin:0;font:700 clamp(9px,2.8vw,11px)/1 'Unbounded',sans-serif;letter-spacing:3px;white-space:nowrap;text-align:center;color:#F2A41F;opacity:0;animation:sxFade .6s ease .2s forwards}
-.sx-title{position:relative;display:flex;margin:0;font-family:'Unbounded','Bricolage Grotesque',sans-serif;font-weight:900;font-size:clamp(28px,10vw,62px);line-height:1;letter-spacing:-1px;color:#F4EFE6}
-.sx-title span{display:inline-block;opacity:0;transform:translateY(-70px) rotate(-10deg);animation:sxDrop .6s cubic-bezier(.3,1.5,.5,1) calc(.35s + var(--i)*.07s) forwards;color:#F4EFE6;text-shadow:0 4px 0 #000}
-.sx-title span:nth-child(-n+4){color:#F2A41F}
-.sx-title span.dash{color:#7CF5C0}
-.sx-title::after{content:"";position:absolute;top:-10px;bottom:-10px;left:0;width:5px;border-radius:3px;background:#7CF5C0;box-shadow:0 0 18px 5px rgba(124,245,192,.8);opacity:0;animation:sxScan 1s ease-in-out 1.2s forwards}
-.sx-belt{position:relative;width:min(72vw,300px);height:8px;border-radius:8px;background:repeating-linear-gradient(90deg,#2B303B 0 14px,#1C2028 14px 28px);animation:sxBelt .5s linear infinite}
-.sx-box{position:absolute;bottom:8px;left:-34px;width:26px;height:20px;border-radius:4px;background:#C98B2B;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 0 0 2px #E7B15A;animation:sxRide 1.8s cubic-bezier(.5,0,.3,1) .9s forwards}
-.sx-box::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:rgba(255,255,255,.55)}
-.sx-belt{margin:6px 0}
-.sx-sign{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:calc(-56px - .35 * clamp(48px,14.5vw,80px));transform:rotate(-3deg);pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.14)) drop-shadow(0 9px 10px rgba(0,0,0,.18)) drop-shadow(0 0 18px rgba(242,164,31,.09))}
-.sx-nm{position:relative}
-.sx-sign::before{content:"";position:absolute;inset:-14px -30px;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,18,24,.94) 0,rgba(15,18,24,.78) 48%,transparent 74%);filter:blur(7px);opacity:0;animation:sxPlate 1s ease 2.2s forwards}
-.sx-by{margin-top:2px;white-space:nowrap;font:700 clamp(8.5px,2.7vw,11px)/1 'Unbounded',sans-serif;letter-spacing:3px;text-transform:uppercase;color:#F2A41F;text-shadow:0 2px 0 rgba(0,0,0,.6);opacity:0;transform:translateY(8px);filter:blur(4px);animation:sxByIn .8s ease 5s forwards}
-.sx-ink{position:relative;white-space:nowrap;font-size:clamp(48px,14.5vw,80px);line-height:1.1;padding:.12em .35em .22em;font-family:'Mr Dafoe','Kaushan Script','Caveat',cursive;background:linear-gradient(100deg,#FFC95C 0%,#F2A41F 30%,#FFF6DA 48%,#FFC95C 66%,#F2A41F 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.7px rgba(70,35,0,.7);clip-path:inset(0 100% 0 0);animation:sxWrite 2.4s cubic-bezier(.45,.05,.3,1) 2.7s forwards,sxGlint 1.4s ease 5.7s forwards}
-.sx-swash{position:absolute;left:2%;bottom:-2px;width:96%;height:16px;overflow:visible}
-.sx-swash path{fill:none;stroke:url(#sxg);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sxDraw 1s ease 4.9s forwards}
-@keyframes sxPlate{to{opacity:.25}}
-@keyframes sxByIn{to{opacity:1;transform:none;filter:none}}
-@keyframes sxWrite{to{clip-path:inset(0 0 0 0)}}
-@keyframes sxDraw{to{stroke-dashoffset:0}}
-@keyframes sxGlint{from{background-position:100% 0}to{background-position:0 0}}
-@keyframes sxDrop{to{opacity:1;transform:none}}
-@keyframes sxFade{to{opacity:1}}
-@keyframes sxScan{0%{left:0;opacity:1}90%{opacity:1}100%{left:calc(100% - 5px);opacity:0}}
-@keyframes sxBelt{to{background-position:28px 0}}
-@keyframes sxRide{to{left:calc(100% + 6px)}}
 /* live undel */
 .live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--danger);margin-right:8px;animation:lvPulse 1.4s infinite}
 @keyframes lvPulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.6)}70%{box-shadow:0 0 0 10px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
@@ -304,7 +439,7 @@ button.hrow:active .hfill{transform:translateY(2px)}
 .ag-cpd b{font-weight:800;color:var(--text)}
 .ag-cpd .p b{color:var(--warn)}
 .ag-cpd .r b{color:var(--danger)}
-@media(prefers-reduced-motion:reduce){.live-dot,.sx-belt{animation:none}}
+@media(prefers-reduced-motion:reduce){.live-dot{animation:none}}
 .pg{display:none}
 .pg.on{display:block;animation:pgIn .3s ease}
 @keyframes pgIn{from{opacity:0;transform:translateY(8px)}}
@@ -381,20 +516,29 @@ header{gap:10px}
 .dc [data-d]{text-decoration:underline;text-underline-offset:2px}
 /* ---------- hub gate: lock screen shown after the splash ---------- */
 .gate{position:fixed;inset:0;z-index:500;display:flex;overflow-y:auto;overscroll-behavior:contain;background:#E6E2DA}
-.gate::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(10px + env(safe-area-inset-top,0px));background:repeating-linear-gradient(135deg,#F2A41F 0 12px,#1B1F28 12px 24px)}
+.gate::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(10px + env(safe-area-inset-top,0px));background:repeating-linear-gradient(135deg,#F2A41F 0 12px,#1B1F28 12px 24px);z-index:2}
 .gate.leave{opacity:0;transform:scale(1.03);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
-.gate-in{width:min(440px,100%);margin:auto;padding:calc(40px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px));text-align:center}
+.gate-in{width:min(440px,100%);margin:auto;padding:calc(38px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px));text-align:center}
 .gate-in>:not(.gate-list),.gh{opacity:0}
-.gate.in .gate-in>:not(.gate-list){animation:gIn .55s cubic-bezier(.2,.9,.25,1) calc(var(--d,0)*.07s + .1s) both}
-.gate.in .gh{animation:gIn .5s cubic-bezier(.2,.9,.25,1) calc(var(--i,0)*.06s + .4s) both}
+.gate.in .gate-in>:not(.gate-list){animation:gIn .55s cubic-bezier(.2,.9,.25,1) calc(var(--d,0)*.07s + .08s) both}
+.gate.in .gh{animation:gIn .5s cubic-bezier(.2,.9,.25,1) calc(var(--i,0)*.06s + .35s) both}
 @keyframes gIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.gate-lock{width:68px;height:68px;margin:0 auto 18px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(#3A4150,#14171E);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 4px 0 #07090C,0 18px 22px -12px rgba(15,18,25,.7)}
+.gate-lock{width:68px;height:68px;margin:0 auto 16px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(#3A4150,#14171E);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 4px 0 #07090C,0 18px 22px -12px rgba(15,18,25,.7)}
 .gate-lock svg{width:30px;height:30px;fill:none;stroke:#F2A41F;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .gl-sh{transform-box:fill-box;transform-origin:100% 100%;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .gate.leave .gl-sh{transform:translateY(-3.5px) rotate(-18deg)}
 .gate-eyebrow{margin:0 0 8px;font:700 10px/1 'Unbounded',sans-serif;letter-spacing:3px;color:#8A5700}
 .gate-title{margin:0;font-family:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;font-weight:800;font-size:clamp(26px,8vw,32px);line-height:1.05;letter-spacing:-.5px;color:var(--text)}
-.gate-sub{margin:10px auto 22px;max-width:30ch;font-size:14px;font-weight:600;line-height:1.45;color:var(--muted)}
+.gate-sub{margin:10px auto 14px;max-width:30ch;font-size:14px;font-weight:600;line-height:1.45;color:var(--muted)}
+.gate-sync{
+  display:inline-flex;align-items:center;gap:7px;margin:0 auto 18px;padding:6px 13px;border-radius:999px;
+  background:linear-gradient(#FBF9F6,#E6E1D8);font-size:12px;font-weight:700;color:var(--text);
+  box-shadow:0 1px 0 #fff inset,0 2px 0 #CFC9BE,0 8px 12px -8px rgba(60,50,30,.45);
+}
+.gate-sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.gate-sync.ok i{background:#2FB67C;box-shadow:0 0 8px rgba(47,182,124,.7)}
+.gate-sync.warn i{background:#F2A41F}
+.gate-sync.bad i{background:#E5484D}
 .gate-list{display:flex;flex-direction:column;gap:12px;text-align:left}
 .gate-in .input{margin-bottom:14px}
 .gh{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:20px;text-align:left;cursor:pointer;color:var(--text);font:inherit;background:linear-gradient(165deg,#FCFAF7,#E3DED5);box-shadow:0 1px 0 #fff inset,0 3px 0 #C9C2B6,0 14px 18px -12px rgba(60,50,30,.5);transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
@@ -410,17 +554,47 @@ header{gap:10px}
 .gate-msg{margin:16px 0 0;font-size:13px;font-weight:700;line-height:1.45;color:var(--muted)}
 .gate-msg:empty{display:none}
 #gateRetry{margin-top:12px}
-.gate-foot{margin:24px 0 0;font-size:11px;font-weight:700;color:#7C818B}
+.gate-foot{margin:22px 0 0;font-size:11px;font-weight:700;color:#7C818B}
+.gate-credit{
+  display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 13px;border-radius:999px;
+  background:linear-gradient(#FBF9F6,#E6E1D8);
+  box-shadow:0 1px 0 #fff inset,0 2px 0 #CFC9BE;
+  font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.3px;
+}
+.gate-credit b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;color:var(--amber);letter-spacing:.8px}
 @media(prefers-reduced-motion:reduce){.gate-in>*,.gh{opacity:1!important;animation:none!important}.gate.leave{transition:none}.gs{animation:none}}
 </style>
 </head>
 <body>
 
-<div id="splash">
+<div id="splash" title="Tap to skip">
+  <div class="sx-floor" aria-hidden="true"></div>
   <p class="sx-top">MINI DASHBOARD IN YOUR POCKET</p>
-  <h1 class="sx-title" aria-label="FLIP-BUDDY"><span class="" style="--i:0">F</span><span class="" style="--i:1">L</span><span class="" style="--i:2">I</span><span class="" style="--i:3">P</span><span class="dash" style="--i:4">-</span><span class="" style="--i:5">B</span><span class="" style="--i:6">U</span><span class="" style="--i:7">D</span><span class="" style="--i:8">D</span><span class="" style="--i:9">Y</span></h1>
-  <div class="sx-belt"><i class="sx-box"></i></div><div class="sx-sign" role="img" aria-label="Developed And Designed By Janki"><div class="sx-nm"><div class="sx-ink"><span class="sx-name">Janki</span></div><svg class="sx-swash" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sxg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#C98B2B" stop-opacity="0"/><stop offset=".25" stop-color="#F2A41F"/><stop offset=".7" stop-color="#FFE3A3"/><stop offset="1" stop-color="#F2A41F"/></linearGradient></defs><path pathLength="1" d="M6 15C60 4 118 20 186 10S272 4 294 11"/></svg></div><div class="sx-by">Developed And Designed By</div></div>
+  <div class="sx-dock" aria-hidden="true">
+    <svg class="sx-parcel" viewBox="0 0 64 64" fill="none">
+      <polygon points="32,6 56,19 32,32 8,19" fill="#F6B73E"/>
+      <polygon points="8,19 32,32 32,58 8,45" fill="#C97D0C"/>
+      <polygon points="56,19 32,32 32,58 56,45" fill="#9A5F08"/>
+      <polygon points="26,9.5 38,16 32,19.3 20,12.8" fill="#FFF2CE" opacity=".9"/>
+      <polygon points="40,27.5 47,23.8 47,35 40,38.7" fill="#FFE2A3" opacity=".82"/>
+    </svg>
+    <span class="sx-laser"></span>
   </div>
+  <h1 class="sx-title" aria-label="FLIP-BUDDY"><span style="--i:0">F</span><span style="--i:1">L</span><span style="--i:2">I</span><span style="--i:3">P</span><span class="dash" style="--i:4">-</span><span style="--i:5">B</span><span style="--i:6">U</span><span style="--i:7">D</span><span style="--i:8">D</span><span style="--i:9">Y</span></h1>
+  <div class="sx-belt-wrap">
+    <div class="sx-belt"><div class="sx-fill"></div><i class="sx-box"></i></div>
+    <div class="sx-ticker" id="sxTicker">SYNCING HUBS...</div>
+  </div>
+  <div class="sx-plate" role="img" aria-label="Developed And Designed By Janki">
+    <i class="sx-rv tl"></i><i class="sx-rv tr"></i><i class="sx-rv bl"></i><i class="sx-rv br"></i>
+    <div class="sx-pl-left">
+      <span class="sx-pl-lbl"><i class="sx-pl-dot"></i>DEVELOPED &amp; DESIGNED BY</span>
+      <span class="sx-pl-name">JANKI</span>
+    </div>
+    <span class="sx-pl-tag">HUB EDITION</span>
+  </div>
+  <span class="sx-skip">Tap anywhere to skip</span>
+</div>
 
 <div id="scanOverlay" class="scan-overlay hidden">
   <div class="scan-box">
@@ -435,12 +609,14 @@ header{gap:10px}
     <div class="gate-lock" style="--d:0" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.2"></rect><path class="gl-sh" d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div>
     <p class="gate-eyebrow" style="--d:1">FLIP-BUDDY</p>
     <h1 class="gate-title" id="gateTitle" style="--d:2">Select your hub</h1>
-    <p class="gate-sub" style="--d:3">Pehle hub chuno. Uske baad sirf usi hub ka data khulega.</p>
+    <p class="gate-sub" style="--d:3">Choose your hub first. Only that hub's data will open.</p>
+    <div id="gateSyncPill" class="gate-sync warn" style="--d:3"><i></i><span>Syncing hubs...</span></div>
     <input type="search" id="gateSearch" class="input hidden" style="--d:4" placeholder="Search hub name" autocomplete="off" aria-label="Search hub name" oninput="renderGate()" onkeydown="if(event.key==='Enter'){ const b=document.querySelector('#gateList .gh'); if(b) b.click(); }">
     <div id="gateList" class="gate-list" role="list"></div>
     <p id="gateMsg" class="gate-msg" role="status" aria-live="polite"></p>
     <button type="button" id="gateRetry" class="btn btn-secondary hidden" onclick="retryGate()">🔄 Retry</button>
-    <p class="gate-foot" style="--d:6">Hubs sheet ke "Hub Name" column se aate hain.</p>
+    <p class="gate-foot" style="--d:6">Hubs come from the "Hub Name" column of the sheet.</p>
+    <div class="gate-credit" style="--d:7">Developed &amp; Designed by <b>JANKI</b></div>
   </div>
 </div>
 
@@ -475,7 +651,7 @@ header{gap:10px}
       <div class="pg on" id="pg_track">
       <div class="card">
         <h2>Enter Last 4 Digits of Tracking ID</h2>
-        <p class="sub">Tracking ID ke last 4 digits daalo ya 📷 Scan karo</p>
+        <p class="sub">Type the last 4 digits of the Tracking ID, or tap 📷 Scan</p>
         
         <div class="pin-area">
           <input class="pin" maxlength="1" inputmode="numeric">
@@ -586,12 +762,15 @@ header{gap:10px}
 </div>
 
 <script>
+// ---------- zoom lock: no pinch, double-tap, Ctrl+wheel or Ctrl +/- zoom ----------
+(function(){
+  const stop = e => e.preventDefault();
+  ['gesturestart','gesturechange','gestureend'].forEach(t => document.addEventListener(t, stop, {passive:false}));   // iOS Safari pinch
+  window.addEventListener('wheel', e => { if(e.ctrlKey) e.preventDefault(); }, {passive:false});                      // trackpad pinch / Ctrl+scroll
+  window.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && ['+','=','-','_','0'].includes(e.key)) e.preventDefault(); });
+})();
 const FIELDS = ['trackingId','agentName','orderId','cpdDate','attempts','currentStatus','cxNo','itemDesc','pincode','profileId','agentNo'];
 // ---------- data store ----------
-// allRows  : every row from the sheet + local rows of ALL hubs. Only the store / sync code touches it.
-// hubRows  : rows of the selected hub, any status. Used by Track search and the Admin list.
-// employees: rows of the selected hub with a recognised status. Every count, report and board reads this.
-// While no hub is selected (lock screen) hubRows and employees are empty, so nothing can render.
 let allRows = [], hubRows = [], employees = [], curHub = null;
 try{ const r = JSON.parse(localStorage.getItem('cwj_employees_v3') || '[]'); if(Array.isArray(r)) allRows = r.filter(x=>x && typeof x==='object'); }catch(e){}
 allRows.forEach(e=>{ delete e.cxNo; });
@@ -706,7 +885,6 @@ function saveRemark(trackingId, btn){
     const all = JSON.parse(localStorage.getItem('cwj_remarks')||'{}');
     all[remarkKey(trackingId)] = { text: document.getElementById('remarkText').value, nextDate: document.getElementById('remarkDate').value };
     localStorage.setItem('cwj_remarks', JSON.stringify(all));
-    
     const original = btn.textContent;
     btn.textContent = '✅ Saved on this device';
     setTimeout(()=>{ btn.textContent = original; }, 1800);
@@ -725,7 +903,7 @@ function checkEmp(forceId){
   const hits = hubRows.filter(e=>String(e.trackingId).slice(-4)===pin);
   const box = document.getElementById('empResult');
   if(hits.length>1 && !fid){
-    box.innerHTML = `<p class="sub" style="margin:14px 0 8px">${hits.length} shipments mile — ek chuno:</p>` + hits.map(e=>`<div class="emp-item" style="cursor:pointer;animation-delay:0s" data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><h3>${esc(e.agentName)}</h3><p>Tracking ID: ${tidH(e)}</p><p>Status: ${esc(e.currentStatus)}</p></div>`).join('');
+    box.innerHTML = `<p class="sub" style="margin:14px 0 8px">${hits.length} shipments found — pick one:</p>` + hits.map(e=>`<div class="emp-item" style="cursor:pointer;animation-delay:0s" data-t="${esc(e.trackingId)}" onclick="openShip(this.dataset.t)"><h3>${esc(e.agentName)}</h3><p>Tracking ID: ${tidH(e)}</p><p>Status: ${esc(e.currentStatus)}</p></div>`).join('');
     return;
   }
   const emp = fid ? hubRows.find(e=>String(e.trackingId)===fid) : hits[0];
@@ -733,8 +911,8 @@ function checkEmp(forceId){
     const stageIdx = getStage(emp.currentStatus);
     const pct = stageIdx<0 ? 0 : (stageIdx/(STAGES.length-1))*100;
     const pendingDays = getPendingDays(emp.cpdDate);
-    const slaHtml = (stageIdx===1 && pendingDays!==null && pendingDays>0) ? `<div class="sla-alert">⏱️ ${pendingDays} din se pending hai</div>` : '';
-    const unkHtml = stageIdx<0 ? `<div class="unk-note">ℹ️ <span>Status "${esc(emp.currentStatus || 'blank')}" pehchana nahi gaya, isliye ye shipment reports me count nahi hota. Sheet me status theek karo.</span></div>` : '';
+    const slaHtml = (stageIdx===1 && pendingDays!==null && pendingDays>0) ? `<div class="sla-alert">⏱️ Pending for ${pendingDays} day${pendingDays===1 ? '' : 's'}</div>` : '';
+    const unkHtml = stageIdx<0 ? `<div class="unk-note">ℹ️ <span>Status "${esc(emp.currentStatus || 'blank')}" is not recognised, so this shipment is not counted in reports. Fix the status in the sheet.</span></div>` : '';
     const remark = getRemark(emp.trackingId);
     const remarkHtml = stageIdx===1 ? `
       <div class="remark-box">
@@ -847,7 +1025,6 @@ const COL = ['#F2A41F','#E5484D','#2FB67C'];
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let agentFilter = -1, openAgent = null, boardView = [], lastBoardHtml = '', lastSync = 0, reasonFilter = '';
 function statsOf(rows){
-  // group shipments by agent (trimmed, case-insensitive) and count each stage
   const m = {};
   rows.forEach(e=>{
     const name = String(e.agentName||'').trim().replace(/\s+/g,' ') || 'Unknown';
@@ -871,7 +1048,6 @@ function toggleAgent(i){
   renderAgentBoard();
 }
 function openShip(t){
-  // fill the last 4 digits and show the full result card
   goPage('track');
   const d = String(t).slice(-4);
   pins.forEach((p,i)=>{ p.value = d[i]||''; });
@@ -893,7 +1069,6 @@ function renderAgentBoard(){
     high: (a,b)=> rate(b)-rate(a),
     name: ()=>0
   }[sort];
-  // an agent shows if the name matches, or if one of their shipments matches the search
   boardView = all.filter(a=>{
     const byName = !q || a.name.toLowerCase().includes(q);
     a.ships = a.list.filter(x=>(f<0 || x.s===f) && (!reasonFilter || x.code===reasonFilter) && (byName || hit(x)));
@@ -911,7 +1086,6 @@ function renderAgentBoard(){
   document.getElementById('boardSub').textContent = `${all.length} agents, ${tot} shipments, ${tot ? Math.round(dn/tot*100) : 0}% delivered.`;
   const html = boardView.map((a,i)=>{
     const t = a.c[0]+a.c[1]+a.c[2], open = a.auto || openAgent===a.name.toLowerCase();
-    const w = n => (n/t*100).toFixed(1);
     const ships = open ? a.ships.map(({e,s})=>{
       const d = getPendingDays(e.cpdDate);
       const note = (s===1 && d>0 ? d+'d pending' : '');
@@ -954,10 +1128,10 @@ function renderPinBoard(){
 }
 function pendingText(a){
   const P = a.list.filter(x=>x.s<2);
-  return `${a.name}, aapke ${P.length} shipments baaki hain (OFD ${a.c[0]}, Undelivered ${a.c[1]}):\n` + P.map(({e,s})=>{
+  return `${a.name}, you have ${P.length} shipments remaining (OFD ${a.c[0]}, Undelivered ${a.c[1]}):\n` + P.map(({e,s})=>{
     const d = getPendingDays(e.cpdDate);
     return `- ${e.trackingId} (${s===0 ? 'OFD' : 'Undelivered'}${s===1 && d>0 ? ', '+d+'d pending' : ''})`;
-  }).join('\n') + '\nPlease update karo.';
+  }).join('\n') + '\nPlease update.';
 }
 function crBucket(e){
   const m = String((e.bucket||'') + ' ' + (e.cpdDate||'')).toUpperCase().match(/\b(EOB|CPD|FDD)\b/);
@@ -1002,7 +1176,7 @@ function dataCheck(){
   hubRows.forEach(e=>{
     const t = String(e.trackingId); if(ids[t]) dup++; ids[t] = 1;
     const st = String(e.currentStatus||'').trim();
-    if(getStage(st) < 0){ unkN++; const k = st || '(blank)'; unk[k] = (unk[k]||0) + 1; return; }   // never counted anywhere
+    if(getStage(st) < 0){ unkN++; const k = st || '(blank)'; unk[k] = (unk[k]||0) + 1; return; }
     if(!String(e.agentName||'').trim()) noAgent++;
     if(crBucket(e)===3) noBucket++;
   });
@@ -1021,7 +1195,7 @@ function dataCheck(){
 let lvLim = 15;
 function renderLive(){
   const box = document.getElementById('liveBox'); if(!box || !curHub) return;
-  const SK = 'fb_undel_seen_' + curHub.key;   // NEW badges are tracked per hub
+  const SK = 'fb_undel_seen_' + curHub.key;
   const U = employees.filter(e=>getStage(e.currentStatus)===1);
   const seen = ld(SK, null), first = !seen, st = seen || {}, now = Date.now(), cur = {};
   U.forEach(e=>{ const t = String(e.trackingId); cur[t] = (t in st) ? st[t] : (first ? 0 : now); });
@@ -1074,14 +1248,14 @@ function reasonCode(status){
 }
 function setReason(c){ reasonFilter = (reasonFilter===c) ? '' : c; openAgent = null; renderAgentBoard(); }
 // day-wise snapshots per hub, kept on this device only (last 14 days)
-const HIST_KEY = 'cwj_hist_v2';   // { hubKey: { 'YYYY-MM-DD': { c:[ofd,und,del], a:{agent:[ofd,und,del]} } } }
+const HIST_KEY = 'cwj_hist_v2';
 const dayKey = () => new Date().toLocaleDateString('en-CA');
 const ratePct = c => { const t = c[0]+c[1]+c[2]; return t ? Math.round(c[2]/t*100) : 0; };
 function loadHist(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||'{}') || {}; }catch(e){ return {}; } }
 function saveSnapshot(){
   if(!allRows.length) return;
   try{
-    const h = loadHist(), keys = new Set(ld('fb_hubs_seen', []));   // only hubs this device has opened
+    const h = loadHist(), keys = new Set(ld('fb_hubs_seen', []));
     if(curHub) keys.add(curHub.key);
     keys.forEach(k=>{
       const rows = allRows.filter(e=>hubKeyOf(e)===k && getStage(e.currentStatus) >= 0);
@@ -1228,7 +1402,6 @@ function importCSV(event){
   const reader = new FileReader();
   reader.onload = e=>{
     const rows = parseCSVText(e.target.result);
-    // only this hub's rows are imported; rows with no Hub Name join the selected hub
     const mine = rows.filter(r=>!hubNorm(r.hub) || hubNorm(r.hub).toLowerCase()===curHub.key).map(r=>Object.assign(r,{hub:curHub.name}));
     mergeIn(mine); event.target.value = ''; afterEdit();
     const skipped = rows.length - mine.length;
@@ -1237,14 +1410,14 @@ function importCSV(event){
   reader.readAsText(file);
 }
 const ROAST_LINES = [
-  n => `${n}, aaj ke OFD parcels pe ek nazar daal lo — customers intezaar mein hain! 📦`,
-  n => `${n} bhai, OFD list chhoti karne ka time aa gaya. Chalo shuru karte hain!`,
-  n => `${n}, sabse zyada OFD aapke paas hain — ek ek karke nipta do! 💪`,
-  n => `Hub ko ${n} se umeed hai — aaj ka OFD clear karke dikhao!`,
-  n => `${n}, parcels aapka wait kar rahe hain. Aaj ka target pura karte hain!`,
-  n => `${n}, customer ko call karo, address confirm karo aur parcel pahuncha do.`,
-  n => `${n} ji, OFD zyada hai — kisi ko madad chahiye to hub se bolo.`,
-  n => `${n}, ek-ek delivery se list chhoti hogi. Shuru ho jao! 🚚`
+  n => `${n}, take a look at today's OFD parcels — customers are waiting! 📦`,
+  n => `${n}, time to shrink the OFD list. Let's get started!`,
+  n => `${n}, you have the most OFD shipments — clear them one by one! 💪`,
+  n => `The hub is counting on ${n} — clear today's OFD!`,
+  n => `${n}, your parcels are waiting. Let's hit today's target!`,
+  n => `${n}, call the customer, confirm the address and get the parcel delivered.`,
+  n => `${n}, the OFD load is high — if you need help, ask the hub.`,
+  n => `${n}, one delivery at a time and the list will shrink. Get going! 🚚`
 ];
 let lastRoast = -1;
 function pickRoast(){ let k; do{ k = Math.floor(Math.random()*ROAST_LINES.length); }while(k===lastRoast && ROAST_LINES.length>1); lastRoast = k; return ROAST_LINES[k]; }
@@ -1266,10 +1439,10 @@ function updateAlertBanner(){
   t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
 }
 const PRAISE_LINES = [
-  n => `${n} aaj top pe hai — delivery machine ban gaya hai!`,
-  n => `Shabaash ${n}! Itne deliveries, poora hub proud hai.`,
-  n => `${n} ka kaam dekh ke lagta hai star performer yehi hai.`,
-  n => `${n}, aaj ka MVP tum hi ho!`
+  n => `${n} is on top today — a delivery machine!`,
+  n => `Well done ${n}! So many deliveries — the whole hub is proud.`,
+  n => `Watching ${n} work, you can tell this is the star performer.`,
+  n => `${n}, you're today's MVP!`
 ];
 function getTopPerformers(limit){ return agentStats().map(a=>({name:a.name,count:a.c[2]})).filter(x=>x.count).sort((a,b)=>b.count-a.count).slice(0, limit||3); }
 let praiseIndex = 0;
@@ -1324,7 +1497,7 @@ function setSyncStatus(ok){
   dot.style.background = ok ? 'var(--amber)' : 'var(--muted)';
   dot.title = ok ? 'Live data from sheet' : 'Showing saved data on this device';
 }
-let syncState = 'idle';   // idle | loading | ok | stale (offline, saved data) | fail
+let syncState = 'idle';
 async function autoLoadFromSheet(){
   syncState = 'loading';
   try{
@@ -1336,7 +1509,6 @@ async function autoLoadFromSheet(){
     if(rows.length){
       const ids = new Set(rows.map(rowKey));
       const all = rows.concat(allRows.filter(e=>e._local && !ids.has(rowKey(e))));
-      // one row per (hub, tracking ID): the same ID in two different hubs stays in both
       const dm = new Map(), dups = {};
       all.forEach(e=>{ const k = rowKey(e); if(dm.has(k)){ const h = hubKeyOf(e); dups[h] = (dups[h]||0) + 1; } dm.set(k, e); });
       allRows = Array.from(dm.values()); dupByHub = dups;
@@ -1386,6 +1558,16 @@ function renderGate(){
   const list = document.getElementById('gateList'); if(!list || curHub) return;
   const hubs = hubList(), search = document.getElementById('gateSearch');
   const msg = document.getElementById('gateMsg'), retry = document.getElementById('gateRetry');
+  const pill = document.getElementById('gateSyncPill');
+  if(pill){
+    const s = pill.querySelector('span');
+    pill.classList.remove('ok','warn','bad');
+    if(syncState==='ok' && hubs.length){ pill.classList.add('ok'); s.textContent = `Sheet Synced · ${hubs.length} Hub${hubs.length===1?'':'s'}`; }
+    else if((syncState==='stale' || syncState==='fail') && hubs.length){ pill.classList.add('warn'); s.textContent = `Offline · ${hubs.length} Saved Hub${hubs.length===1?'':'s'}`; }
+    else if(syncState==='fail' || syncState==='stale'){ pill.classList.add('bad'); s.textContent = 'Sheet Unreachable'; }
+    else if(syncState==='ok'){ pill.classList.add('warn'); s.textContent = 'No Hub Column Found'; }
+    else { pill.classList.add('warn'); s.textContent = 'Syncing hubs...'; }
+  }
   search.classList.toggle('hidden', hubs.length < 7);
   let last = null; try{ last = JSON.parse(ls('fb_hub_last') || 'null'); }catch(e){}
   const q = hubs.length < 7 ? '' : search.value.trim().toLowerCase();
@@ -1394,21 +1576,20 @@ function renderGate(){
   let html = '', note = '', canRetry = false;
   if(hubs.length){
     html = shown.map((h,i)=>{ const isLast = !!last && last.key===h.key; return `<button type="button" class="gh${isLast ? ' last' : ''}" role="listitem" style="--i:${Math.min(i,9)}" data-k="${esc(h.key)}" onclick="pickHub(this.dataset.k)"><span class="gh-mono">${esc(hubMono(h.name))}</span><span class="gh-name">${esc(h.name)}</span>${isLast ? '<span class="gh-tag">Last used</span>' : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>`; }).join('');
-    if(!shown.length) note = 'Is naam ka koi hub nahi mila.';
-    else if(syncState==='stale' || syncState==='fail') note = 'Offline: saved data se hubs dikh rahe hain.';
+    if(!shown.length) note = 'No hub found with that name.';
+    else if(syncState==='stale' || syncState==='fail') note = 'Offline: showing hubs from saved data.';
   } else if(syncState==='fail' || syncState==='stale'){
-    note = 'Sheet load nahi ho payi. Internet check karke Retry dabao.'; canRetry = true;
+    note = 'Sheet could not be loaded. Check your internet and tap Retry.'; canRetry = true;
   } else if(syncState==='ok'){
-    note = 'Sheet me "Hub Name" column nahi mila ya khali hai. Column bharo, phir Retry dabao.'; canRetry = true;
+    note = 'The sheet has no "Hub Name" column, or it is empty. Fill the column, then tap Retry.'; canRetry = true;
   } else {
-    html = '<div class="gs"></div><div class="gs"></div><div class="gs"></div>'; note = 'Hubs load ho rahe hain...';
+    html = '<div class="gs"></div><div class="gs"></div><div class="gs"></div>'; note = 'Loading hubs...';
   }
   if(list.dataset.h !== html){ list.dataset.h = html; list.innerHTML = html; }
   msg.textContent = note; retry.classList.toggle('hidden', !canRetry);
 }
 function retryGate(){ syncState = 'loading'; renderGate(); autoLoadFromSheet(); }
 function renderHubChip(){ const el = document.getElementById('hubChipName'); if(el) el.textContent = curHub ? curHub.name : '-'; const ch = document.getElementById('hubChip'); if(ch){ const t = curHub ? curHub.name + ' \u00b7 Change hub' : 'Change hub'; ch.title = t; ch.setAttribute('aria-label', t); } document.title = curHub ? 'FLIP-BUDDY \u00b7 ' + curHub.name : 'FLIP-BUDDY'; }
-// wipe everything a previous hub left on screen, so nothing can carry over
 function resetUi(){
   closeDetail(); closeScanner();
   const $ = id => document.getElementById(id);
@@ -1426,7 +1607,7 @@ function resetUi(){
 }
 function pickHub(key){
   const h = hubList().find(x=>x.key===key);
-  if(!h || curHub) return;                                   // ignore double taps
+  if(!h || curHub) return;
   curHub = {key:h.key, name:h.name};
   ls('fb_hub_last', JSON.stringify(curHub));
   try{ const seen = new Set(ld('fb_hubs_seen', [])); seen.add(curHub.key); localStorage.setItem('fb_hubs_seen', JSON.stringify(Array.from(seen))); }catch(e){}
@@ -1441,7 +1622,7 @@ function pickHub(key){
 function lockApp(){
   showTab('emp'); goPage('track');
   curHub = null; adminLogged = false;
-  applyHub(); resetUi(); renderHubChip();                     // employees is empty now: nothing is left to draw
+  applyHub(); resetUi(); renderHubChip();
   document.getElementById('app').classList.remove('show');
   const g = document.getElementById('hubGate'); g.classList.remove('hidden','leave'); g.classList.add('in');
   renderGate(); window.scrollTo(0,0);
@@ -1449,13 +1630,19 @@ function lockApp(){
 
 window.addEventListener('load', ()=>{
   let splashDone = false;
-  // after the splash the app stays locked: the hub picker comes first
-  const hideSplash = ()=>{ if(splashDone) return; splashDone = true; document.getElementById('splash').classList.add('hidden'); document.getElementById('hubGate').classList.add('in'); renderGate(); };
-  // the hub picker opens only after the splash (incl. signature) has fully played
-  const sxInk = document.querySelector('.sx-ink');
-  if(sxInk) sxInk.addEventListener('animationend', e=>{ if(e.animationName === 'sxGlint') setTimeout(hideSplash, 400); });
-  setTimeout(hideSplash, 9000); // safety fallback
-  document.getElementById('splash').addEventListener('click', hideSplash); // tap to skip
+  const ticker = document.getElementById('sxTicker');
+  const t1 = setTimeout(()=>{ if(ticker && !splashDone) ticker.textContent = 'CALIBRATING DECK...'; }, 1600);
+  const t2 = setTimeout(()=>{ if(ticker && !splashDone) ticker.textContent = 'DECK READY'; }, 3100);
+  const hideSplash = ()=>{
+    if(splashDone) return;
+    splashDone = true;
+    clearTimeout(t1); clearTimeout(t2);
+    document.getElementById('splash').classList.add('hidden');
+    document.getElementById('hubGate').classList.add('in');
+    renderGate();
+  };
+  setTimeout(hideSplash, 4200);
+  document.getElementById('splash').addEventListener('click', hideSplash);
   autoLoadFromSheet();
   setInterval(autoLoadFromSheet, 60000);
   renderOverview();
