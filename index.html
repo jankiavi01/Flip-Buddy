@@ -563,6 +563,284 @@ header{gap:10px}
 }
 .gate-credit b{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;color:var(--amber);letter-spacing:.8px}
 @media(prefers-reduced-motion:reduce){.gate-in>*,.gh{opacity:1!important;animation:none!important}.gate.leave{transition:none}.gs{animation:none}}
+
+/* ---------- Sleep Lock Overlay (1:00 AM - 1:00 PM IST) ---------- */
+#sleepLock{
+  position:fixed;inset:0;z-index:900;display:flex;overflow-y:auto;overflow-x:hidden;
+  background:radial-gradient(circle at 50% 22%,rgba(242,164,31,.12),transparent 54%),linear-gradient(175deg,#1E232E 0%,#11141B 68%,#0B0D12 100%);
+  color:#F4EFE6;
+}
+#sleepLock::before{
+  content:"";position:fixed;left:0;right:0;top:0;height:calc(10px + env(safe-area-inset-top,0px));
+  background:repeating-linear-gradient(135deg,#F2A41F 0 12px,#14171E 12px 24px);
+  box-shadow:0 2px 10px rgba(0,0,0,.55);z-index:3;
+}
+.sl-in{
+  position:relative;z-index:2;width:min(420px,100%);margin:auto;text-align:center;
+  padding:calc(38px + env(safe-area-inset-top,0px)) 20px calc(30px + env(safe-area-inset-bottom,0px));
+}
+.sl-icon{
+  width:78px;height:78px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;
+  font-size:36px;background:linear-gradient(165deg,#2B3140,#14171F);
+  border:1px solid rgba(242,164,31,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 0 #07090C,0 18px 28px -12px rgba(0,0,0,.85);
+  animation:slFloat 2.8s ease-in-out infinite;
+}
+@keyframes slFloat{50%{transform:translateY(-5px)}}
+.sl-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;margin-bottom:14px;
+  background:rgba(229,72,77,.14);border:1px solid rgba(229,72,77,.35);
+  font:700 10px/1 'Unbounded',sans-serif;letter-spacing:2px;color:#FF9A9D;text-transform:uppercase;
+}
+.sl-eyebrow i{width:7px;height:7px;border-radius:50%;background:#E5484D;box-shadow:0 0 8px #E5484D}
+.sl-title{
+  font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;
+  font-size:clamp(26px,7.8vw,34px);line-height:1.1;letter-spacing:-.5px;color:#F4EFE6;margin:0 0 10px;
+}
+.sl-sub{
+  font-size:14px;font-weight:600;line-height:1.5;color:#B8B3A9;max-width:32ch;margin:0 auto 22px;
+}
+.sl-timer-card{
+  padding:18px 14px;border-radius:22px;margin-bottom:18px;
+  background:linear-gradient(165deg,#252B37,#14171F);
+  border:1px solid rgba(242,164,31,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 4px 0 #07090C,0 20px 30px -14px rgba(0,0,0,.85);
+}
+.sl-tlbl{
+  font:700 9.5px/1 'Unbounded',sans-serif;letter-spacing:2px;color:#F6B73E;text-transform:uppercase;margin-bottom:14px;
+}
+.sl-grid{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px}
+.sl-box{
+  padding:12px 6px;border-radius:16px;background:rgba(0,0,0,.45);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08);
+}
+.sl-box b{
+  display:block;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;
+  font-size:clamp(30px,9vw,40px);line-height:1;color:#F6B73E;
+  text-shadow:0 2px 12px rgba(242,164,31,.35);font-variant-numeric:tabular-nums;
+}
+.sl-box small{
+  display:block;margin-top:6px;font:700 9px/1 'Unbounded',sans-serif;letter-spacing:1.2px;color:#9CA3B2;text-transform:uppercase;
+}
+.sl-sep{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;color:rgba(244,239,230,.35);padding-bottom:14px}
+.sl-meta{
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;
+}
+.sl-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  font-size:11.5px;font-weight:700;color:#CFCAC0;
+}
+.sl-pill b{color:#7CF5C0}
+.sl-foot{font-size:11px;font-weight:700;color:#7C818B;margin-top:8px}
+
+
+/* ---------- Enhanced Cargo-Deck Polish: Toast, Dock Badge, Recent Chips, Quick Actions, Admin Override ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:950;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  display:inline-flex;align-items:center;gap:8px;max-width:min(90vw,360px);
+  padding:10px 16px;border-radius:999px;
+  background:linear-gradient(#2B303C,#14171E);color:#F4EFE6;
+  border:1px solid rgba(242,164,31,.35);
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 3px 0 #07090C,0 14px 24px -8px rgba(0,0,0,.75);
+  font:700 12.5px/1.2 'Instrument Sans',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:opacity .25s ease,transform .25s cubic-bezier(.2,.9,.25,1);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast i{width:7px;height:7px;border-radius:50%;background:#7CF5C0;box-shadow:0 0 8px #7CF5C0;flex:none}
+#toast.warn i{background:#F6B73E;box-shadow:0 0 8px #F6B73E}
+#toast.bad i{background:#E5484D;box-shadow:0 0 8px #E5484D}
+
+.dock button{position:relative}
+.dock-badge{
+  position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;
+  background:#E5484D;color:#fff;font:800 9.5px/16px 'Instrument Sans',system-ui,sans-serif;
+  text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.45);pointer-events:none;
+}
+.dock-badge:empty{display:none}
+.dock button.on .dock-badge{background:#15181F;color:#F6B73E}
+
+.recent-wrap{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)}
+.recent-wrap:empty{display:none}
+.recent-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.recent-chips{display:flex;flex-wrap:wrap;gap:6px}
+.r-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);
+  background:linear-gradient(#FBF9F6,#E6E1D8);color:var(--text);font:700 12px 'Bricolage Grotesque',system-ui,sans-serif;
+  cursor:pointer;box-shadow:0 1px 0 #fff inset,0 2px 0 #CFC9BE;transition:transform .12s;
+}
+.r-chip:active{transform:translateY(2px)}
+.r-chip small{font-family:'Instrument Sans',sans-serif;font-weight:600;color:var(--muted);font-size:10.5px}
+
+.card-head-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-mini{padding:7px 13px;font-size:12px;border-radius:999px}
+.ship-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ship-actions .btn{flex:1;justify-content:center;padding:9px 14px;font-size:12.5px}
+
+.sl-override-btn{
+  margin-top:14px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#B8B3A9;font:600 11.5px 'Instrument Sans',system-ui,sans-serif;
+  cursor:pointer;transition:.2s;
+}
+.sl-override-btn:active{transform:translateY(1px);background:rgba(255,255,255,.12)}
+.sl-override-box{
+  margin-top:14px;padding:14px;border-radius:18px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(242,164,31,.28);
+}
+.sl-override-box input{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(0,0,0,.45);color:#F4EFE6;font:600 14px 'Instrument Sans',system-ui,sans-serif;
+  margin-bottom:8px;outline:none;text-align:center;letter-spacing:3px;
+}
+.sl-override-box input:focus{border-color:#F6B73E}
+.sl-ov-err{font-size:11.5px;font-weight:700;color:#FF9A9D;margin:4px 0 0;min-height:15px}
+.next-sync-tag{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:2px}
+
+
+/* ---------- Theme Toggle Button ---------- */
+.theme-btn{
+  display:grid;place-items:center;width:32px;height:32px;border-radius:999px;border:0;flex:none;
+  background:rgba(255,255,255,.12);color:#F6B73E;font-size:15px;cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset;-webkit-tap-highlight-color:transparent;
+  transition:background .2s,transform .15s;
+}
+.theme-btn:active{transform:scale(.92);background:rgba(255,255,255,.22)}
+
+/* ---------- Full Obsidian Dark Cargo-Deck Theme ---------- */
+html[data-theme="dark"]{
+  --bg:#0E1117; --ink:#262B37; --ink2:#14171E; --amber:#F6B73E;
+  --text:#F4EFE6; --muted:#9CA3B2; --card:#171B24; --border:rgba(255,255,255,.12);
+  --ok:#5BDCA6; --warn:#F6B73E; --danger:#FF8086;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] body::before{background:#0E1117;color:#F4EFE6}
+html[data-theme="dark"] .stat-pill,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .r-chip,
+html[data-theme="dark"] .gate-sync,
+html[data-theme="dark"] .gate-credit{
+  background:linear-gradient(#242A36,#161A23);color:#F4EFE6;
+  box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 2px 0 #07090C,0 8px 14px -8px rgba(0,0,0,.75);
+}
+html[data-theme="dark"] .btn-secondary:hover{background:linear-gradient(#2C3342,#1B202B)}
+html[data-theme="dark"] .tabs{
+  background:#11141C;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="dark"] .tabs button{color:#9CA3B2}
+html[data-theme="dark"] .tabs button.active{
+  color:#15181F;background:linear-gradient(#F6B73E,#E39512);
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 3px 0 #9A5F08;
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .ag,
+html[data-theme="dark"] .gh{
+  background:linear-gradient(165deg,#202532,#141720);color:#F4EFE6;
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 3px 0 #07090C,0 18px 26px -14px rgba(0,0,0,.85);
+}
+html[data-theme="dark"] .card::before,
+html[data-theme="dark"] .result-card::before,
+html[data-theme="dark"] .ag::before{
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.08),transparent);
+}
+html[data-theme="dark"] .result-card,
+html[data-theme="dark"] .input,
+html[data-theme="dark"] .pin{
+  background:#10131A;color:#F4EFE6;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="dark"] .emp-item,
+html[data-theme="dark"] .reason-bar button{
+  background:#1C212C;color:#F4EFE6;
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 2px 0 #090B10;
+}
+html[data-theme="dark"] .cr-row,
+html[data-theme="dark"] .lv-item,
+html[data-theme="dark"] .eta-badge,
+html[data-theme="dark"] .product-preview{
+  background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);
+}
+html[data-theme="dark"] .cr-row.cr-total{background:rgba(242,164,31,.09)}
+html[data-theme="dark"] .cr-track{background:#0E1117;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+html[data-theme="dark"] .ag-info .ag-pct,
+html[data-theme="dark"] .mini .st span{color:#B8B3A9}
+html[data-theme="dark"] .pc-chip{
+  background:rgba(242,164,31,.12);border-color:rgba(242,164,31,.28);color:#F4EFE6;
+}
+html[data-theme="dark"] .pc-mt{border-left-color:rgba(242,164,31,.28)}
+html[data-theme="dark"] .pc-mt .pc-ta b{color:#F4EFE6}
+html[data-theme="dark"] .pc-mt .pc-dl b{color:#5BDCA6}
+html[data-theme="dark"] .pc-mt .pc-un b{color:#FF8086}
+html[data-theme="dark"] .pc-mt .pc-pe b{color:#F6B73E}
+html[data-theme="dark"] .sheet-box,
+html[data-theme="dark"] .scan-box{background:#171B24;color:#F4EFE6}
+html[data-theme="dark"] .sh-sum button{background:rgba(255,255,255,.06);color:#F4EFE6}
+html[data-theme="dark"] .sh-sum button.on{background:#F6B73E;border-color:#F6B73E;color:#15181F}
+html[data-theme="dark"] #alertBanner{
+  background:linear-gradient(120deg,rgba(229,72,77,.22),rgba(242,164,31,.14));
+  border-color:rgba(229,72,77,.45);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #07090C;
+}
+html[data-theme="dark"] .al-tag{color:#FF9A9D}
+html[data-theme="dark"] .al-cnt{background:#14171F;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #07090C}
+html[data-theme="dark"] .al-cnt b{color:#FF8086}
+html[data-theme="dark"] .gate{background:#0E1117}
+html[data-theme="dark"] .gh.last{box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 3px 0 #07090C,0 14px 20px -12px rgba(0,0,0,.85),inset 5px 0 0 #F2A41F}
+html[data-theme="dark"] .gh-tag{color:#F6B73E;background:rgba(242,164,31,.18)}
+html[data-theme="dark"] .gh svg{stroke:#9CA3B2}
+html[data-theme="dark"] .gs{background:linear-gradient(100deg,#1A1E28 30%,#252B37 50%,#1A1E28 70%);background-size:220% 100%}
+
+/* ---------- Daily RNR / Top Performer Share Card Modal ---------- */
+#rnrModal{
+  position:fixed;inset:0;z-index:80;background:rgba(10,12,18,.82);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:18px;
+}
+.rnr-card{
+  position:relative;width:min(420px,100%);max-height:90vh;overflow-y:auto;
+  border-radius:26px;padding:22px 18px 18px;color:#F4EFE6;
+  background:radial-gradient(circle at 50% 0%,rgba(242,164,31,.2),transparent 56%),linear-gradient(170deg,#242A37,#12151D 72%);
+  border:1px solid rgba(242,164,31,.32);
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 4px 0 #07090C,0 26px 40px -14px rgba(0,0,0,.9);
+  animation:cardPop .35s ease;
+}
+.rnr-card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:7px;border-radius:26px 26px 0 0;
+  background:repeating-linear-gradient(135deg,#F2A41F 0 10px,#14171E 10px 20px);
+}
+.rnr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:4px;margin-bottom:14px}
+.rnr-eyebrow{font:700 9.5px/1 'Unbounded',sans-serif;letter-spacing:2px;color:#F6B73E;text-transform:uppercase;margin-bottom:5px}
+.rnr-hub{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:22px;font-weight:800;line-height:1.1;color:#fff}
+.rnr-date{font-size:12px;font-weight:600;color:#9CA3B2;margin-top:3px}
+.rnr-close{
+  width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.08);color:#F4EFE6;font-size:14px;cursor:pointer;flex:none;
+}
+.rnr-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;
+}
+.rnr-stat{
+  padding:12px;border-radius:16px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.08);text-align:center;
+}
+.rnr-stat b{display:block;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:28px;font-weight:800;line-height:1;color:#5BDCA6}
+.rnr-stat.am b{color:#F6B73E}
+.rnr-stat small{display:block;margin-top:5px;font-size:10px;font-weight:700;color:#9CA3B2;text-transform:uppercase;letter-spacing:.6px}
+.rnr-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.rnr-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+}
+.rnr-row.r1{background:linear-gradient(120deg,rgba(242,164,31,.2),rgba(255,255,255,.04));border-color:rgba(242,164,31,.45)}
+.rnr-medal{font-size:22px;flex:none}
+.rnr-info{flex:1;min-width:0}
+.rnr-name{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnr-meta{font-size:11.5px;font-weight:600;color:#B8B3A9;margin-top:2px}
+.rnr-del{text-align:right;flex:none}
+.rnr-del b{display:block;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:20px;font-weight:800;color:#F6B73E;line-height:1}
+.rnr-del small{font-size:9.5px;font-weight:700;color:#9CA3B2;text-transform:uppercase}
+.rnr-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rnr-acts .btn{flex:1;justify-content:center;padding:10px 12px;font-size:12.5px}
+.rnr-foot{text-align:center;margin-top:12px;font-size:10px;font-weight:700;color:#7C818B;letter-spacing:.4px}
+
 </style>
 </head>
 <body>
@@ -596,11 +874,69 @@ header{gap:10px}
   <span class="sx-skip">Tap anywhere to skip</span>
 </div>
 
+
+<div id="sleepLock" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sleepTitle">
+  <div class="sx-floor" aria-hidden="true"></div>
+  <div class="sl-in">
+    <div class="sl-icon" aria-hidden="true">😴</div>
+    <div class="sl-eyebrow"><i></i>SERVER OFFLINE</div>
+    <h1 class="sl-title" id="sleepTitle">Admin is sleeping right now</h1>
+    <p class="sl-sub">The hub server stays locked from 1:00 AM to 1:00 PM IST. It will unlock automatically when the timer ends.</p>
+    <div class="sl-timer-card">
+      <div class="sl-tlbl">SERVER OPENS IN</div>
+      <div class="sl-grid">
+        <div class="sl-box"><b id="slH">00</b><small>Hours</small></div>
+        <span class="sl-sep">:</span>
+        <div class="sl-box"><b id="slM">00</b><small>Mins</small></div>
+        <span class="sl-sep">:</span>
+        <div class="sl-box"><b id="slS">00</b><small>Secs</small></div>
+      </div>
+    </div>
+    <div class="sl-meta">
+      <span class="sl-pill">🕒 IST Now: <b id="slNow">--:--</b></span>
+      <span class="sl-pill">🟢 Opens at: <b>1:00 PM</b></span>
+    </div>
+    <button type="button" class="sl-override-btn" id="slOvToggle" onclick="toggleSleepOverride()">🔑 Admin Override</button>
+    <div id="slOvBox" class="sl-override-box hidden">
+      <input type="password" id="slOvPin" placeholder="Enter Admin PIN" autocomplete="off" onkeydown="if(event.key==='Enter') unlockSleepOverride()">
+      <div class="row" style="justify-content:center;margin-bottom:0">
+        <button type="button" class="btn btn-primary btn-mini" onclick="unlockSleepOverride()">🔓 Unlock Server</button>
+        <button type="button" class="btn btn-secondary btn-mini" onclick="toggleSleepOverride()">Cancel</button>
+      </div>
+      <p id="slOvErr" class="sl-ov-err"></p>
+    </div>
+    <p class="sl-foot">FLIP-BUDDY · Developed &amp; Designed by JANKI</p>
+  </div>
+</div>
+
 <div id="scanOverlay" class="scan-overlay hidden">
   <div class="scan-box">
     <video id="scanVideo" autoplay playsinline muted></video>
     <p class="sub" id="scanMsg" style="text-align:center;margin-top:0">Point camera at the barcode</p>
     <button class="btn btn-secondary" style="width:100%" onclick="closeScanner()">Cancel</button>
+  </div>
+</div>
+
+<div id="rnrModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="rnrTitle" onclick="if(event.target===this) closeRnrModal()">
+  <div class="rnr-card">
+    <div class="rnr-top">
+      <div>
+        <div class="rnr-eyebrow">🏆 DAILY RNR · TOP PERFORMERS</div>
+        <h2 class="rnr-hub" id="rnrTitle">-</h2>
+        <div class="rnr-date" id="rnrDate">-</div>
+      </div>
+      <button type="button" class="rnr-close" onclick="closeRnrModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="rnr-stats">
+      <div class="rnr-stat"><b id="rnrConv">0%</b><small>Hub Conversion</small></div>
+      <div class="rnr-stat am"><b id="rnrDel">0/0</b><small>Delivered / Total</small></div>
+    </div>
+    <div class="rnr-list" id="rnrList"></div>
+    <div class="rnr-acts">
+      <button type="button" class="btn btn-secondary" onclick="copyRnrText()">💬 Copy WhatsApp</button>
+      <button type="button" class="btn btn-primary" onclick="downloadRnrCard()">🖼️ Download Card</button>
+    </div>
+    <div class="rnr-foot">FLIP-BUDDY · Developed &amp; Designed by JANKI</div>
   </div>
 </div>
 
@@ -620,18 +956,21 @@ header{gap:10px}
   </div>
 </div>
 
+<div id="toast" role="status" aria-live="polite"><i></i><span id="toastText"></span></div>
+
 <div id="app">
   <div class="wrap">
     <header>
       <div class="brand">FLIP-BUDDY</div>
       <button type="button" id="hubChip" class="hub-chip" onclick="lockApp()" title="Change hub" aria-label="Change hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg><span id="hubChipName">-</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+      <button type="button" id="themeBtn" class="theme-btn" onclick="toggleTheme()" title="Switch Light / Dark mode" aria-label="Switch Light or Dark mode">🌙</button>
       <span id="syncDot" title="Loading..." style="width:10px;height:10px;border-radius:50%;background:var(--muted);box-shadow:0 0 6px currentColor;flex-shrink:0"></span>
     </header>
 
     <div class="stats-bar">
       <span class="stat-pill">👁️ <b id="visitCount">—</b> Visits</span>
       <span class="stat-pill" id="onlineStatus">🟢 Online</span>
-      <span class="stat-pill" id="syncPill" onclick="syncNow()" title="Tap to refresh">🔄 <b id="syncTime">—</b></span>
+      <span class="stat-pill" id="syncPill" onclick="syncNow()" title="Tap to refresh">🔄 <b id="syncTime">—</b><span class="next-sync-tag" id="nextSyncTag"></span></span>
     </div>
 
     <div id="alertBanner" class="alert-banner hidden">
@@ -665,6 +1004,7 @@ header{gap:10px}
           <button class="btn btn-secondary" onclick="openScanner()">📷 Scan</button>
         </div>
         <div id="empResult"></div>
+        <div id="recentLookups" class="recent-wrap"></div>
         <p class="sub" style="text-align:center;margin:16px 0 8px">— or search by agent —</p>
         <input type="text" id="agentSearch" class="input" placeholder="Agent name">
         <button class="btn btn-secondary" style="width:100%" onclick="searchByAgent()">🔍 Find Agent's Shipments</button>
@@ -676,7 +1016,7 @@ header{gap:10px}
       </div>
       <div class="pg" id="pg_status">
       <div class="hub"><div class="floor"></div><div id="hubBar" class="hl"></div><div id="overviewStats" class="bars"></div></div>
-      <div class="card" id="convCard"><h2>Conversion Report</h2><div id="convReport"></div></div>
+      <div class="card" id="convCard"><div class="card-head-row"><h2>Conversion Report</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-primary btn-mini" onclick="openRnrModal()">🏆 RNR Card</button><button type="button" class="btn btn-secondary btn-mini" onclick="copyHubReport()">📋 Copy Report</button></div></div><div id="convReport"></div></div>
       </div>
       <div class="pg" id="pg_agents">
       <div class="card" id="agentBoard">
@@ -725,7 +1065,7 @@ header{gap:10px}
         </div>
         <div class="row" style="align-items:center">
           <button class="btn btn-primary" onclick="autoLoadFromSheet()">🔄 Force Sync Now</button>
-          <span class="sub" style="margin:0">Auto-updates from the sheet every minute on every device.</span>
+          <span class="sub" style="margin:0">Auto-updates from the sheet every 10 minutes on every device.</span>
         </div>
         <div id="adminNote"></div>
         <p id="adminMsg" class="dc" style="margin:0 0 10px"></p>
@@ -753,7 +1093,7 @@ header{gap:10px}
   </div>
   <nav class="dock" aria-label="Main">
     <button type="button" class="on" data-k="track" onclick="dockGo('track')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"></path><path d="M3 7.5 12 12l9-4.5M12 12v9"></path></svg>Track</button>
-    <button type="button" data-k="live" onclick="dockGo('live')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"></circle><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14"></path></svg>Live</button>
+    <button type="button" data-k="live" onclick="dockGo('live')"><span class="dock-badge" id="dockLiveBadge"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"></circle><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14"></path></svg>Live</button>
     <button type="button" data-k="status" onclick="dockGo('status')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Status</button>
     <button type="button" data-k="agents" onclick="dockGo('agents')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M17 14.5c2.4 0 4 1.7 4 4"></path></svg>Agents</button>
     <button type="button" data-k="scan" onclick="dockGo('scan')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"></path></svg>Scan</button>
@@ -803,6 +1143,7 @@ function goPage(k){
   document.getElementById('empSection').scrollIntoView({block:'start'});
 }
 function dockGo(k){
+  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
   if(k==='scan'){ showTab('emp'); openScanner(); return; }
   if(k==='admin'){ dockKey = k; showTab('admin'); return; }
   showTab('emp'); goPage(k);
@@ -908,6 +1249,7 @@ function checkEmp(forceId){
   }
   const emp = fid ? hubRows.find(e=>String(e.trackingId)===fid) : hits[0];
   if(emp){
+    addRecentLookup(emp);
     const stageIdx = getStage(emp.currentStatus);
     const pct = stageIdx<0 ? 0 : (stageIdx/(STAGES.length-1))*100;
     const pendingDays = getPendingDays(emp.cpdDate);
@@ -947,6 +1289,10 @@ function checkEmp(forceId){
       <div class="product-preview">
         <div class="product-icon">${getProductIcon(emp.itemDesc)}</div>
         <div class="product-name">${esc(emp.itemDesc || 'No description available')}</div>
+      </div>
+      <div class="ship-actions">
+        <button type="button" class="btn btn-secondary" data-t="${esc(emp.trackingId)}" onclick="copyText(this.dataset.t,'Tracking ID copied')">📋 Copy ID</button>
+        <button type="button" class="btn btn-primary" data-t="${esc(emp.trackingId)}" onclick="shareShipment(this.dataset.t)">📤 Share Summary</button>
       </div>
       ${remarkHtml}
     </div>`;
@@ -1203,6 +1549,7 @@ function renderLive(){
   const ago = ts => { if(!ts) return 'earlier'; const m = Math.round((now-ts)/60000); return m<1 ? 'just now' : m<60 ? m + ' min ago' : Math.round(m/60) + ' h ago'; };
   const view = U.map(e=>({e, ts:cur[String(e.trackingId)]})).sort((x,y)=>y.ts-x.ts || crBucket(x.e)-crBucket(y.e));
   document.getElementById('liveCount').textContent = U.length;
+  const dlb = document.getElementById('dockLiveBadge'); if(dlb) dlb.textContent = U.length ? (U.length > 99 ? '99+' : U.length) : '';
   const items = view.slice(0,lvLim).map(({e,ts})=>{
     const fresh = ts && now-ts < 30*60000;
     return `<div class="lv-item${fresh ? ' new' : ''}" ${dd('ship',e.trackingId)}><div class="lv-top"><span>${fresh ? '<b class="lv-new">NEW</b>' : ''}${tidH(e)}</span><span class="lv-bk" ${dd('bk',crBucket(e),1)}>${BK[crBucket(e)]}</span></div><div class="lv-name">${esc(e.agentName)} · Pincode ${esc(e.pincode || '—')}</div><div class="lv-rs"><span>Update: <b>${esc(e.updateReason || e.currentStatus)}</b></span><span class="lv-un">Undel: <b>${esc(e.undelReason || reasonCode(e.currentStatus))}</b></span></div><div class="lv-ago">${ago(ts)}</div></div>`;
@@ -1235,11 +1582,110 @@ function renderSyncTime(){
   const el = document.getElementById('syncTime');
   if(el) el.textContent = lastSync ? new Date(lastSync).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : 'Saved data';
 }
+
+// ---------- enhanced helpers: toast, copy, share, hub report, recent lookups, next sync countdown ----------
+let toastTimer = null;
+function showToast(msg, type){
+  const t = document.getElementById('toast'), tx = document.getElementById('toastText');
+  if(!t || !tx) return;
+  tx.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.classList.remove('show'); }, 2400);
+}
+function copyText(text, label){
+  const done = () => showToast(label || 'Copied to clipboard', 'ok');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); if(cb) cb(); }catch(e){}
+  ta.remove();
+}
+function shareShipment(tid){
+  const e = hubRows.find(x=>String(x.trackingId)===String(tid));
+  if(!e) return;
+  const txt = [
+    `📦 *FLIP-BUDDY Shipment Update*`,
+    `Hub: ${curHub ? curHub.name : '-'}`,
+    `Tracking ID: ${e.trackingId}`,
+    `Agent: ${e.agentName || 'Unknown'}`,
+    `Status: ${e.currentStatus || 'N/A'}`,
+    `Bucket: ${BK[crBucket(e)]} | CPD: ${e.cpdDate || 'N/A'}`,
+    `Attempts: ${e.attempts || '0'} | Pincode: ${e.pincode || 'N/A'}`,
+    `Item: ${e.itemDesc || 'N/A'}`
+  ].join('\n');
+  if(navigator.share){
+    navigator.share({ title: 'Shipment ' + e.trackingId, text: txt }).catch(()=>copyText(txt, 'Shipment summary copied'));
+  } else {
+    copyText(txt, 'Shipment summary copied');
+  }
+}
+function copyHubReport(){
+  if(!curHub) return;
+  const c = [0,0,0], bk = [[0,0,0],[0,0,0],[0,0,0]], rc = {};
+  employees.forEach(e=>{
+    const s = getStage(e.currentStatus), b = crBucket(e);
+    c[s]++; if(b < 3) bk[b][s]++;
+    if(s === 1){ const r = reasonCode(e.currentStatus); rc[r] = (rc[r]||0) + 1; }
+  });
+  const tot = sum3(c), pct = (a,b) => b ? Math.round(a/b*100) : 0;
+  const bkLine = (lbl, arr) => {
+    const t = sum3(arr); if(!t) return null;
+    return `${lbl}: ${pct(arr[2],t)}% (${arr[2]}/${t} Del · ${arr[0]} OFD · ${arr[1]} Undel)`;
+  };
+  const topR = Object.entries(rc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}:${v}`).join(', ');
+  const nowStr = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const lines = [
+    `📊 *${curHub.name} — Live Status (${nowStr})*`,
+    `Total: ${tot} | Conversion: *${pct(c[2],tot)}%* | Expected: ${pct(c[2]+c[0],tot)}%`,
+    `✅ Delivered: ${c[2]} | 🚚 OFD: ${c[0]} | ❌ Undelivered: ${c[1]}`,
+    '',
+    bkLine('EOB', bk[0]),
+    bkLine('CPD', bk[1]),
+    bkLine('FDD', bk[2]),
+    topR ? `\nReasons: ${topR}` : '',
+    `\n— FLIP-BUDDY`
+  ].filter(Boolean).join('\n');
+  copyText(lines, 'Hub report copied for WhatsApp');
+}
+function addRecentLookup(emp){
+  if(!curHub || !emp || !emp.trackingId) return;
+  const k = 'fb_recent_' + curHub.key;
+  let arr = ld(k, []);
+  const tid = String(emp.trackingId);
+  arr = arr.filter(x=>x.t !== tid);
+  arr.unshift({ t: tid, d4: tid.slice(-4), a: String(emp.agentName||'').split(' ')[0] || 'Agent' });
+  sv(k, arr.slice(0, 5));
+  renderRecentLookups();
+}
+function renderRecentLookups(){
+  const box = document.getElementById('recentLookups');
+  if(!box || !curHub){ if(box) box.innerHTML = ''; return; }
+  const arr = ld('fb_recent_' + curHub.key, []);
+  if(!arr.length){ box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="recent-lbl">Recent Lookups</div><div class="recent-chips">${arr.map(x=>`<button type="button" class="r-chip" data-t="${esc(x.t)}" onclick="openShip(this.dataset.t)">#${esc(x.d4)} <small>${esc(x.a)}</small></button>`).join('')}</div>`;
+}
+function updateNextSyncTag(){
+  const el = document.getElementById('nextSyncTag');
+  if(!el) return;
+  if(!lastSync){ el.textContent = ''; return; }
+  const remSec = Math.max(0, Math.ceil((lastSync + 600000 - Date.now()) / 1000));
+  const m = Math.floor(remSec / 60), s = remSec % 60;
+  el.textContent = remSec > 0 ? `· ${m}m ${String(s).padStart(2,'0')}s` : '· syncing';
+}
+
 async function syncNow(){
+  if(isSleepLocked()){ showToast('Server locked until 1:00 PM IST', 'warn'); return; }
   const el = document.getElementById('syncTime');
   if(el) el.textContent = 'Syncing...';
   await autoLoadFromSheet();
   renderSyncTime();
+  showToast(syncState==='ok' ? `Synced ${employees.length} shipments` : 'Offline — showing saved data', syncState==='ok' ? 'ok' : 'warn');
 }
 function reasonCode(status){
   const raw = String(status||'').toUpperCase();
@@ -1474,7 +1920,7 @@ function drawDetail(){
   const V = s.f<0 ? L : L.filter(e=>stg(e)===s.f);
   const ch = (k,l,n) => `<button class="${s.f===k ? 'on' : ''}" onclick="shS.f=${k};drawDetail()">${l} <b>${n}</b></button>`;
   const row = e => { const st = stg(e), d = getPendingDays(e.cpdDate); return `<div class="ag-ship"><span ${dd('ship',e.trackingId)}><i class="dot d${st<0 ? 'x' : st}"></i>${tidH(e)}<small>${esc(e.agentName||'Unknown')} · ${esc(e.pincode||'—')} · ${BK[crBucket(e)]} · ${esc(e.currentStatus)}</small>${st===1 && d>0 ? `<em>${d}d pending</em>` : ''}</span></div>`; };
-  const h = `<div class="sheet-box"><button class="btn btn-secondary" style="float:right;padding:6px 12px" onclick="closeDetail()">✕</button><h2>${esc(s.t)}</h2><p class="sub">${esc(s.sub)}</p><div class="sh-sum">${ch(-1,'Total',L.length)}${s.all ? '' : ch(2,'Delivered',c[2]) + ch(1,'Undelivered',c[1]) + ch(0,'Pending (OFD)',c[0])}</div>${V.map(row).join('') || '<p class="sub">Koi shipment nahi.</p>'}</div>`;
+  const h = `<div class="sheet-box"><button class="btn btn-secondary" style="float:right;padding:6px 12px" onclick="closeDetail()">✕</button><h2>${esc(s.t)}</h2><p class="sub">${esc(s.sub)}</p><div class="sh-sum">${ch(-1,'Total',L.length)}${s.all ? '' : ch(2,'Delivered',c[2]) + ch(1,'Undelivered',c[1]) + ch(0,'Pending (OFD)',c[0])}</div>${V.map(row).join('') || '<p class="sub">No shipments found.</p>'}</div>`;
   if(box.dataset.h !== h){ box.dataset.h = h; box.innerHTML = h; }
 }
 document.addEventListener('click', ev=>{
@@ -1489,7 +1935,160 @@ document.addEventListener('click', ev=>{
   else if(k==='unk'){ openDetail('Status not recognised', 'These shipments are not counted anywhere. Fix the status in the sheet.', e=>getStage(e.currentStatus)<0, -1, true); }
   else if(k==='pin'){ openDetail('Pincode '+(y==='—' ? '(missing)' : y), x ? agName(x) : 'All agents', e=>(!x || agentKey(e)===x) && ((String(e.pincode||'').trim() || '—')===y), -1); }
 }, true);
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeDetail(); closeRnrModal(); } });
+
+// ---------- Light / Dark Cargo-Deck Theme Switch ----------
+function applyTheme(mode, silent){
+  const dark = mode === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const btn = document.getElementById('themeBtn');
+  if(btn) btn.textContent = dark ? '☀️' : '🌙';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', dark ? '#0E1117' : '#E6E2DA');
+  try{ localStorage.setItem('fb_theme', dark ? 'dark' : 'light'); }catch(e){}
+  if(!silent) showToast(dark ? 'Obsidian Dark Mode ON' : 'Porcelain Light Mode ON', 'ok');
+}
+function toggleTheme(){
+  const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){}
+  applyTheme(cur, false);
+}
+(function(){
+  let saved = 'light';
+  try{ saved = localStorage.getItem('fb_theme') || 'light'; }catch(e){}
+  applyTheme(saved, true);
+})();
+
+// ---------- Daily RNR / Top Performer Share Card ----------
+function getRnrData(){
+  const c = [0,0,0];
+  employees.forEach(e=>{ c[getStage(e.currentStatus)]++; });
+  const tot = sum3(c), conv = tot ? Math.round(c[2]/tot*100) : 0;
+  const tops = agentStats()
+    .map(a=>({ name:a.name, del:a.c[2], tot:sum3(a.c), pct:ratePct(a.c) }))
+    .filter(x=>x.del > 0)
+    .sort((a,b)=>b.del - a.del || b.pct - a.pct)
+    .slice(0, 3);
+  const dateStr = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  return { hub: curHub ? curHub.name : 'HUB', dateStr, del:c[2], tot, conv, tops };
+}
+function openRnrModal(){
+  if(!curHub) return;
+  const d = getRnrData();
+  document.getElementById('rnrTitle').textContent = d.hub;
+  document.getElementById('rnrDate').textContent = d.dateStr;
+  document.getElementById('rnrConv').textContent = d.conv + '%';
+  document.getElementById('rnrDel').textContent = d.del + '/' + d.tot;
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('rnrList').innerHTML = d.tops.length
+    ? d.tops.map((a,i)=>`<div class="rnr-row${i===0 ? ' r1' : ''}"><span class="rnr-medal">${medals[i]}</span><div class="rnr-info"><div class="rnr-name">${esc(a.name)}</div><div class="rnr-meta">${a.pct}% conversion · ${a.tot} assigned</div></div><div class="rnr-del"><b>${a.del}</b><small>Delivered</small></div></div>`).join('')
+    : '<p class="sub" style="text-align:center;color:#9CA3B2;margin:8px 0">No delivered shipments yet today.</p>';
+  document.getElementById('rnrModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeRnrModal(){
+  const m = document.getElementById('rnrModal');
+  if(m) m.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+function copyRnrText(){
+  const d = getRnrData();
+  const medals = ['🥇','🥈','🥉'];
+  const lines = [
+    `🏆 *DAILY RNR — ${d.hub}*`,
+    `📅 ${d.dateStr}`,
+    `📊 Hub Conversion: *${d.conv}%* (${d.del}/${d.tot} Delivered)`,
+    '',
+    d.tops.length ? '*⭐ Top Performers Today:*' : 'No deliveries recorded yet.',
+    ...d.tops.map((a,i)=>`${medals[i]} *${a.name}* — ${a.del} Delivered (${a.pct}%)`),
+    '',
+    '👏 Great job team! Keep pushing! 💪',
+    '— FLIP-BUDDY'
+  ];
+  copyText(lines.join('\n'), 'RNR appreciation copied for WhatsApp');
+}
+function downloadRnrCard(){
+  const d = getRnrData();
+  const cv = document.createElement('canvas');
+  cv.width = 1080; cv.height = 1350;
+  const ctx = cv.getContext('2d');
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, 0, 1350);
+  bg.addColorStop(0, '#1E232E'); bg.addColorStop(0.7, '#11141B'); bg.addColorStop(1, '#0B0D12');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
+  // Radial amber glow
+  const glow = ctx.createRadialGradient(540, 180, 20, 540, 180, 520);
+  glow.addColorStop(0, 'rgba(242,164,31,0.22)'); glow.addColorStop(1, 'rgba(242,164,31,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 700);
+  // Top hazard stripe
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 1080, 26); ctx.clip();
+  ctx.fillStyle = '#14171E'; ctx.fillRect(0, 0, 1080, 26);
+  ctx.fillStyle = '#F2A41F';
+  for(let x = -40; x < 1140; x += 64){
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x+32, 0); ctx.lineTo(x+6, 26); ctx.lineTo(x-26, 26); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  // Helper rounded rect
+  const rr = (x,y,w,h,r)=>{ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); };
+  // Eyebrow
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F6B73E'; ctx.font = '800 28px sans-serif';
+  ctx.fillText('🏆  DAILY RNR · TOP PERFORMERS', 540, 120);
+  // Hub name & Date
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 62px sans-serif';
+  ctx.fillText(d.hub.slice(0, 24), 540, 205);
+  ctx.fillStyle = '#9CA3B2'; ctx.font = '600 30px sans-serif';
+  ctx.fillText(d.dateStr, 540, 258);
+  // Stat boxes
+  rr(80, 310, 440, 180, 32); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#5BDCA6'; ctx.font = '800 76px sans-serif'; ctx.fillText(d.conv + '%', 300, 405);
+  ctx.fillStyle = '#9CA3B2'; ctx.font = '700 22px sans-serif'; ctx.fillText('HUB CONVERSION', 300, 452);
+
+  rr(560, 310, 440, 180, 32); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(242,164,31,0.3)'; ctx.stroke();
+  ctx.fillStyle = '#F6B73E'; ctx.font = '800 68px sans-serif'; ctx.fillText(d.del + '/' + d.tot, 780, 405);
+  ctx.fillStyle = '#9CA3B2'; ctx.font = '700 22px sans-serif'; ctx.fillText('DELIVERED / TOTAL', 780, 452);
+  // Top 3 rows
+  const medals = ['🥇','🥈','🥉'];
+  if(d.tops.length){
+    d.tops.forEach((a, i)=>{
+      const y = 550 + i * 195;
+      rr(80, y, 920, 165, 32);
+      ctx.fillStyle = i===0 ? 'rgba(242,164,31,0.16)' : 'rgba(255,255,255,0.05)';
+      ctx.fill();
+      ctx.strokeStyle = i===0 ? 'rgba(242,164,31,0.55)' : 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = i===0 ? 3 : 2; ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.font = '64px sans-serif'; ctx.fillText(medals[i], 122, y + 104);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '800 42px sans-serif';
+      ctx.fillText(a.name.slice(0, 20), 225, y + 78);
+      ctx.fillStyle = '#B8B3A9'; ctx.font = '600 26px sans-serif';
+      ctx.fillText(`${a.pct}% conversion · ${a.tot} assigned`, 225, y + 124);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F6B73E'; ctx.font = '800 58px sans-serif';
+      ctx.fillText(String(a.del), 955, y + 88);
+      ctx.fillStyle = '#9CA3B2'; ctx.font = '700 20px sans-serif';
+      ctx.fillText('DELIVERED', 955, y + 124);
+    });
+  } else {
+    ctx.textAlign = 'center'; ctx.fillStyle = '#9CA3B2'; ctx.font = '600 34px sans-serif';
+    ctx.fillText('No delivered shipments yet today.', 540, 720);
+  }
+  // Footer plate
+  rr(240, 1185, 600, 90, 24); ctx.fillStyle = 'rgba(242,164,31,0.12)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(242,164,31,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F6B73E'; ctx.font = '800 26px sans-serif';
+  ctx.fillText('FLIP-BUDDY · DEVELOPED BY JANKI', 540, 1240);
+  // Download PNG
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = 'FLIP-BUDDY-RNR-' + (d.hub.replace(/[^A-Za-z0-9]+/g,'-') || 'HUB') + '-' + dayKey() + '.png';
+  a.click();
+  showToast('RNR Trophy Card downloaded', 'ok');
+}
+
 const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQZT1jNBP9wnkXuuaSmNQHdJXtBz_aY4sOXhEaOXz0UFnMU4xws6rwKrIQe2nmv141hBgY4ZqPj9W79/pub?gid=0&single=true&output=csv';
 function setSyncStatus(ok){
   const dot = document.getElementById('syncDot');
@@ -1498,7 +2097,68 @@ function setSyncStatus(ok){
   dot.title = ok ? 'Live data from sheet' : 'Showing saved data on this device';
 }
 let syncState = 'idle';
+
+// ---------- sleep lock: 1:00 AM to 1:00 PM IST ----------
+function getIST(){
+  const d = new Date(Date.now() + 19800000); // UTC+5:30
+  return { h: d.getUTCHours(), m: d.getUTCMinutes(), s: d.getUTCSeconds() };
+}
+let sleepOverrideActive = false;
+try{ sleepOverrideActive = sessionStorage.getItem('fb_sleep_ov') === dayKey(); }catch(e){}
+function isSleepLocked(){
+  if(sleepOverrideActive) return false;
+  const { h } = getIST();
+  return h >= 1 && h < 13;
+}
+function toggleSleepOverride(){
+  const box = document.getElementById('slOvBox'), err = document.getElementById('slOvErr'), inp = document.getElementById('slOvPin');
+  if(!box) return;
+  box.classList.toggle('hidden');
+  if(err) err.textContent = '';
+  if(!box.classList.contains('hidden') && inp){ inp.value = ''; inp.focus(); }
+}
+async function unlockSleepOverride(){
+  const inp = document.getElementById('slOvPin'), err = document.getElementById('slOvErr');
+  if(!inp) return;
+  const hash = await sha256Hex(inp.value);
+  if(hash === ADMIN_HASH){
+    sleepOverrideActive = true;
+    try{ sessionStorage.setItem('fb_sleep_ov', dayKey()); }catch(e){}
+    document.getElementById('slOvBox').classList.add('hidden');
+    inp.value = '';
+    updateSleepLock();
+    autoLoadFromSheet();
+    showToast('Admin override unlocked for today', 'ok');
+  } else {
+    if(err) err.textContent = 'Wrong Admin PIN';
+    inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'), 400);
+  }
+}
+let wasSleepLocked = false;
+function updateSleepLock(){
+  const el = document.getElementById('sleepLock');
+  if(!el) return;
+  const { h, m, s } = getIST();
+  const locked = !sleepOverrideActive && (h >= 1 && h < 13);
+  el.classList.toggle('hidden', !locked);
+  if(locked){
+    if(!wasSleepLocked){ closeScanner(); closeDetail(); }
+    wasSleepLocked = true;
+    const rem = Math.max(0, 13 * 3600 - (h * 3600 + m * 60 + s));
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('slH').textContent = pad(Math.floor(rem / 3600));
+    document.getElementById('slM').textContent = pad(Math.floor((rem % 3600) / 60));
+    document.getElementById('slS').textContent = pad(rem % 60);
+    const h12 = h % 12 || 12;
+    document.getElementById('slNow').textContent = `${h12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
+  } else if(wasSleepLocked){
+    wasSleepLocked = false;
+    autoLoadFromSheet();
+  }
+}
+
 async function autoLoadFromSheet(){
+  if(isSleepLocked()) return;
   syncState = 'loading';
   try{
     const sig = (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(20000) : undefined;
@@ -1591,7 +2251,7 @@ function renderGate(){
 function retryGate(){ syncState = 'loading'; renderGate(); autoLoadFromSheet(); }
 function renderHubChip(){ const el = document.getElementById('hubChipName'); if(el) el.textContent = curHub ? curHub.name : '-'; const ch = document.getElementById('hubChip'); if(ch){ const t = curHub ? curHub.name + ' \u00b7 Change hub' : 'Change hub'; ch.title = t; ch.setAttribute('aria-label', t); } document.title = curHub ? 'FLIP-BUDDY \u00b7 ' + curHub.name : 'FLIP-BUDDY'; }
 function resetUi(){
-  closeDetail(); closeScanner();
+  closeDetail(); closeScanner(); closeRnrModal();
   const $ = id => document.getElementById(id);
   pins.forEach(p=>{ p.value = ''; });
   ['empResult','agentResults','liveBox','hubBar','overviewStats','convReport','reasonBar','agentBoardList','pinBoardList','empList','adminMsg','adminNote','loginMsg'].forEach(id=>{ const el = $(id); if(el){ el.innerHTML = ''; el.textContent = ''; delete el.dataset.h; } });
@@ -1599,6 +2259,7 @@ function resetUi(){
   Object.keys(FORM).forEach(id=>{ const el = $(id); if(el) el.value = ''; });
   $('boardSort').value = 'auto'; $('addForm').classList.add('collapsed');
   ['liveCount','totalCount'].forEach(id=>{ $(id).textContent = '0'; });
+  const dlb = $('dockLiveBadge'); if(dlb) dlb.textContent = '';
   ['boardSub','pinSub','adminHubLine','fHubNote','syncTime'].forEach(id=>{ $(id).textContent = ''; });
   document.querySelectorAll('#agentSeg button').forEach((b,i)=>b.classList.toggle('active', i===0));
   agentFilter = -1; openAgent = null; reasonFilter = ''; lvLim = 15; listLimit = 50; lastBoardHtml = ''; lastPinHtml = ''; roastIndex = 0; praiseIndex = 0;
@@ -1617,7 +2278,7 @@ function pickHub(key){
   g.classList.add('leave'); setTimeout(()=>{ if(curHub) g.classList.add('hidden'); }, 380);
   document.getElementById('app').classList.add('show');
   showTab('emp'); goPage('track'); window.scrollTo(0,0);
-  renderOverview(); updateAlertBanner(); updatePraiseBanner(); renderSyncTime();
+  renderOverview(); renderRecentLookups(); updateAlertBanner(); updatePraiseBanner(); renderSyncTime(); showToast('Opened ' + curHub.name, 'ok');
 }
 function lockApp(){
   showTab('emp'); goPage('track');
@@ -1643,8 +2304,10 @@ window.addEventListener('load', ()=>{
   };
   setTimeout(hideSplash, 4200);
   document.getElementById('splash').addEventListener('click', hideSplash);
+  updateSleepLock();
+  setInterval(()=>{ updateSleepLock(); updateNextSyncTag(); }, 1000);
   autoLoadFromSheet();
-  setInterval(autoLoadFromSheet, 60000);
+  setInterval(autoLoadFromSheet, 600000);
   renderOverview();
   updateAlertBanner();
   updatePraiseBanner();
